@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { obtenerOrden } from '../../datos/ordenes'
+import type { ItemOrden } from '../../utils/tipos'
 
 function AdminBoleta() {
 
@@ -56,7 +57,7 @@ function AdminBoleta() {
                             </tr>
                         </thead>
                         <tbody>
-                            {orden.items.map(i => (
+                            {orden.items.map((i: ItemOrden) => (
                                 <tr key={i.id}>
                                     <td>{i.id}</td>
                                     <td>{i.nombre}</td>

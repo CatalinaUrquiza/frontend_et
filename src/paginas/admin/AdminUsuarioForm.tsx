@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import React, { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import CampoFormulario from '../../componentes/moleculas/CampoFormulario'
 import CampoSelect from '../../componentes/moleculas/CampoSelect'
@@ -29,7 +29,7 @@ function AdminUsuarioForm() {
         )
     }
 
-    const manejarEnvio = (e) => {
+    const manejarEnvio = (e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault()
 
         if (!editando) {
@@ -58,7 +58,7 @@ function AdminUsuarioForm() {
         }
 
         if (editando) {
-            const datos = { nombre: nombre.trim(), rol }
+            const datos: { nombre: string, rol: string, clave?: string } = { nombre: nombre.trim(), rol }
             // Si deja la contraseña vacía, se mantiene la anterior
             if (clave !== "") {
                 datos.clave = clave

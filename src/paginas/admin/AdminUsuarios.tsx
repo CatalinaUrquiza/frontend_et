@@ -1,16 +1,17 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { obtenerUsuarios, eliminarUsuario, esDePrueba } from '../../datos/usuarios'
+import type { Usuario } from '../../utils/tipos'
 
 function AdminUsuarios() {
 
-    const [usuarios, setUsuarios] = useState(obtenerUsuarios())
+    const [usuarios, setUsuarios] = useState<Usuario[]>(obtenerUsuarios())
 
     // Para no poder eliminar tu propia cuenta
     const guardado = localStorage.getItem('usuarioActivo')
     const activo = guardado ? JSON.parse(guardado) : null
 
-    const eliminar = (usuario) => {
+    const eliminar = (usuario: Usuario) => {
         if (activo && usuario.correo === activo.correo) {
             alert("No puedes eliminar tu propia cuenta")
             return
@@ -21,7 +22,7 @@ function AdminUsuarios() {
         }
     }
 
-    const colorRol = (rol) => {
+    const colorRol = (rol: string) => {
         if (rol === 'Administrador') return 'bg-danger'
         if (rol === 'Vendedor') return 'bg-primary'
         return 'bg-secondary'

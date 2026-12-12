@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { obtenerOrdenes, cambiarEstadoOrden, estadosOrden } from '../../datos/ordenes'
+import type { Orden } from '../../utils/tipos'
 
 function AdminOrdenes() {
 
-    const [ordenes, setOrdenes] = useState(obtenerOrdenes())
+    const [ordenes, setOrdenes] = useState<Orden[]>(obtenerOrdenes())
 
-    const cambiarEstado = (numero, estado) => {
+    const cambiarEstado = (numero: number, estado: string) => {
         cambiarEstadoOrden(numero, estado)
         setOrdenes(obtenerOrdenes())
     }

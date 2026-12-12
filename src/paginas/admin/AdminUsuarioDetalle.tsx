@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { buscarUsuario, esDePrueba } from '../../datos/usuarios'
 import { obtenerOrdenes } from '../../datos/ordenes'
+import type { Orden } from '../../utils/tipos'
 
 function AdminUsuarioDetalle() {
 
@@ -17,7 +18,8 @@ function AdminUsuarioDetalle() {
     }
 
     // Historial: las órdenes hechas con el correo de este usuario
-    const compras = obtenerOrdenes().filter(o => o.correo === usuario.correo)
+    const ordenes: Orden[] = obtenerOrdenes()
+    const compras = ordenes.filter(o => o.correo === usuario.correo)
     const totalGastado = compras
         .filter(o => o.estado !== 'Cancelada')
         .reduce((suma, o) => suma + o.total, 0)

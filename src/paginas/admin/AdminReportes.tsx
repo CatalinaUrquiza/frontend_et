@@ -61,7 +61,7 @@ function AdminReportes() {
 
     // Filtro por período
     const dias = periodo === "7" ? 7 : periodo === "30" ? 30 : 0
-    const ahora = Date.now()
+    const [ahora] = useState(() => Date.now())   // se calcula una sola vez, al abrir la página
     const filtradas: Orden[] = dias === 0
         ? ordenes
         : ordenes.filter((o: Orden) => ahora - new Date(o.fecha).getTime() <= dias * 24 * 60 * 60 * 1000)

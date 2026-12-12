@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import React, { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import CampoFormulario from '../../componentes/moleculas/CampoFormulario'
 import { obtenerCategoria, crearCategoria, actualizarCategoria, crearId } from '../../datos/categorias'
@@ -14,7 +14,7 @@ function AdminCategoriaForm() {
 
     const [nombre, setNombre] = useState(existente?.nombre ?? "")
 
-    const manejarEnvio = (e) => {
+    const manejarEnvio = (e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault()
 
         if (nombre.trim() === "") {

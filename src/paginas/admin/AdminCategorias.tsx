@@ -2,16 +2,17 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { obtenerCategorias, eliminarCategoria } from '../../datos/categorias'
 import { obtenerProductos } from '../../datos/productos'
+import type { Categoria } from '../../utils/tipos'
 
 function AdminCategorias() {
 
-    const [categorias, setCategorias] = useState(obtenerCategorias())
+    const [categorias, setCategorias] = useState<Categoria[]>(obtenerCategorias())
     const productos = obtenerProductos()
 
     // Cuántos productos tiene cada categoría
-    const contar = (id) => productos.filter(p => p.categoria === id).length
+    const contar = (id: string) => productos.filter(p => p.categoria === id).length
 
-    const eliminar = (categoria) => {
+    const eliminar = (categoria: Categoria) => {
         if (contar(categoria.id) > 0) {
             alert("No se puede eliminar: hay productos en esta categoría")
             return

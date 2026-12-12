@@ -7,7 +7,7 @@ body {
 /* ===== Títulos de página ===== */
 h1,
 h2 {
-    font-size: 4rem;
+    font-size: clamp(1.75rem, 4vw, 2.5rem); /* se adapta al ancho de la pantalla */
     font-weight: 700;
     text-transform: uppercase;
     text-align: center;

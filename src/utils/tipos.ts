@@ -30,3 +30,34 @@ export interface Pedido {
     estado: 'exitoso' | 'error';
     motivo: string;            // por qué falló el pago (vacío si salió bien)
 }
+
+// Tipos de los datos del panel de administración
+
+export interface Usuario {
+    correo: string;
+    clave: string;
+    rol: string;
+    nombre?: string;
+}
+
+export interface Categoria {
+    id: string;
+    nombre: string;
+}
+
+export interface ItemOrden {
+    id: string;
+    nombre: string;
+    precio: number;
+    cantidad: number;
+}
+
+export interface Orden {
+    numero: number;
+    fecha: string;
+    correo: string;
+    nombre?: string;
+    items: ItemOrden[];
+    total: number;
+    estado: string;
+}
