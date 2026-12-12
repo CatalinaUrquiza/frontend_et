@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { obtenerCarrito, calcularTotal, suscribirCarrito } from '../../utils/carrito'
+import { obtenerSesion, cerrarSesion, rutaInicio } from '../../utils/sesion'
 
 const enlaces = [
     { texto: 'Inicio', ruta: '/' },
@@ -27,17 +28,18 @@ function Navbar() {
     }, [])
 
     // Quién tiene la sesión iniciada (se vuelve a leer cada vez que cambia la página)
-    const guardado = localStorage.getItem('usuarioActivo')
-    const usuario = guardado ? JSON.parse(guardado) : null
-    const esAdmin = usuario !== null && usuario.rol === 'Administrador'
+    const usuario = obtenerSesion()
+
+    // Administrador y vendedor tienen un panel; el cliente solo usa la tienda
+    const rutaPanel = usuario ? rutaInicio(usuario.rol) : "/"
 
     // Solo el primer nombre, para que no ocupe tanto espacio
     const primerNombre = usuario
         ? (usuario.nombre ? usuario.nombre.trim().split(' ')[0] : usuario.correo)
         : ""
 
-    const cerrarSesion = () => {
-        localStorage.removeItem('usuarioActivo')
+    const salir = () => {
+        cerrarSesion()
         cerrarMenu()
         navigate('/login')
     }
@@ -108,7 +110,7 @@ function Navbar() {
                             )}
                         </ul>
 
-                        {/* Con sesión: nombre, panel (solo admin) y salir */}
+                        {/* Con sesión: nombre, panel (según el rol) y salir */}
                         {usuario !== null && (
                             <div className="d-flex align-items-center gap-2 ms-xl-3 py-2 py-xl-0">
 
@@ -116,13 +118,13 @@ function Navbar() {
                                     Hola, {primerNombre}
                                 </span>
 
-                                {esAdmin && (
-                                    <Link className="btn btn-sm btn-panel" to="/admin">
-                                        Panel admin
+                                {rutaPanel !== "/" && (
+                                    <Link className="btn btn-sm btn-panel" to={rutaPanel}>
+                                        Mi panel
                                     </Link>
                                 )}
 
-                                <button type="button" className="btn btn-sm btn-outline-light" onClick={cerrarSesion}>
+                                <button type="button" className="btn btn-sm btn-outline-light" onClick={salir}>
                                     Salir
                                 </button>
 

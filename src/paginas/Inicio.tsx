@@ -1,6 +1,12 @@
+import { Link } from 'react-router-dom'
 import CardCategoria from '../componentes/moleculas/CardCategoria'
+import ListaProductos from '../componentes/organismos/ListaProductos'
+import { obtenerProductos } from '../datos/productos'
+import { elegirDestacados } from '../utils/catalogo'
 
 function Inicio() {
+
+    const destacados = elegirDestacados(obtenerProductos())
 
     return (
         <div>
@@ -45,6 +51,22 @@ function Inicio() {
                 </div>
 
             </div>
+
+            {/* PRODUCTOS DESTACADOS */}
+            <section className="container my-5">
+
+                <div className="text-center mb-4">
+                    <h2>Productos destacados</h2>
+                    <p className="text-muted">Nuestras ofertas y lo mejor de cada categoría</p>
+                </div>
+
+                <ListaProductos productos={destacados} />
+
+                <div className="text-center mt-4">
+                    <Link to="/productos" className="btn btn-outline-dark">Ver todos los productos</Link>
+                </div>
+
+            </section>
 
             {/* TARJETAS DE CATEGORÍAS */}
             <div className="container mb-5">

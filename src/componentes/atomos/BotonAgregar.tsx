@@ -1,16 +1,21 @@
 interface BotonAgregarProps {
     alClick: () => void;
+    sinStock?: boolean;
+    grande?: boolean;   // versión ancha, para la página de detalle
 }
 
-function BotonAgregar({ alClick }: BotonAgregarProps) {
+function BotonAgregar({ alClick, sinStock = false, grande = false }: BotonAgregarProps) {
+
+    const texto = grande ? "Añadir al carrito" : "Añadir"
 
     return (
         <button
             type = "button"
-            className = "btn btn-dark w-100 btn-lg"
+            className = {grande ? "btn btn-dark w-100 btn-lg" : "btn btn-dark"}
             onClick = {alClick}
+            disabled = {sinStock}
         >
-            Añadir al carrito
+            {sinStock ? "Sin stock" : texto}
         </button>
     )
 }

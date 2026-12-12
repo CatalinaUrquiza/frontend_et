@@ -4,6 +4,7 @@ import CampoFormulario from "../moleculas/CampoFormulario";
 import Alerta from "../atomos/Alerta";
 import useFormulario from "../../hooks/useFormulario";
 import { obtenerUsuarios } from "../../datos/usuarios";
+import { iniciarSesion, rutaInicio } from "../../utils/sesion";
 import { validarLogin, sugerirCorreos } from "../../utils/validaciones";
 
 function FormularioLogin(){
@@ -33,10 +34,10 @@ function FormularioLogin(){
         }
 
         // Guarda quién inició sesión
-        localStorage.setItem('usuarioActivo', JSON.stringify(usuario));
+        iniciarSesion(usuario);
 
-        // El administrador va a su panel; los demás, al inicio
-        navigate(usuario.rol === "Administrador" ? "/admin" : "/");
+        // Administrador y vendedor van a su panel; el cliente, a la tienda
+        navigate(rutaInicio(usuario.rol));
     };
 
     return(

@@ -31,6 +31,30 @@ export interface Pedido {
     motivo: string;            // por qué falló el pago (vacío si salió bien)
 }
 
+export interface Producto {
+    id: string;
+    nombre: string;
+    descripcion?: string;
+    precio: number;
+    precioOferta?: number;     // solo si está en oferta
+    marca: string;
+    categoria: string;
+    subcategoria: string;
+    unidad: string;
+    imagen: string;
+    stock: number;
+    stockCritico?: number;
+}
+
+// Filtros de la página de productos (vacío = no se aplica)
+export interface Filtros {
+    busqueda: string;
+    categoria: string;
+    marca: string;
+    orden: string;
+    soloOfertas: boolean;
+}
+
 // Tipos de los datos del panel de administración
 
 export interface Usuario {

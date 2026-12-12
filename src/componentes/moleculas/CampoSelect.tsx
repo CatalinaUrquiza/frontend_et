@@ -1,10 +1,13 @@
 import MensajeCampo from "../atomos/MensajeCampo";
 
+// Una opción puede ser un texto, o un valor con un texto distinto para mostrar
+type Opcion = string | { valor: string; texto: string };
+
 type Props = {
     etiqueta: string;
     nombre: string;
     valor: string;
-    opciones: string[];
+    opciones: Opcion[];
     textoInicial: string;
     alCambiar: (valor: string) => void;
     alSalir?: () => void;
@@ -35,9 +38,10 @@ function CampoSelect({ etiqueta, nombre, valor, opciones, textoInicial, alCambia
             >
                 <option value="">{textoInicial}</option>
 
-                {opciones.map(opcion => (
-                    <option key={opcion} value={opcion}>{opcion}</option>
-                ))}
+                {opciones.map(opcion => {
+                    const { valor, texto } = typeof opcion === "string" ? { valor: opcion, texto: opcion } : opcion
+                    return <option key={valor} value={valor}>{texto}</option>
+                })}
             </select>
 
             <MensajeCampo id={idMensaje} error={error} />

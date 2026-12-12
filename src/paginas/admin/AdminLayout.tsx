@@ -1,26 +1,11 @@
-import { useEffect } from 'react'
-import { Outlet, useNavigate } from 'react-router-dom'
+import { Outlet } from 'react-router-dom'
 import AdminSidebar from '../../componentes/organismos/AdminSidebar'
+import { obtenerSesion } from '../../utils/sesion'
 
+// Diseño del panel. Quién puede entrar lo controla RutaProtegida, en App.tsx.
 function AdminLayout() {
 
-    const navigate = useNavigate()
-
-    // Revisa quién inició sesión
-    const guardado = localStorage.getItem('usuarioActivo')
-    const usuario = guardado ? JSON.parse(guardado) : null
-    const esAdmin = usuario !== null && usuario.rol === 'Administrador'
-
-    // Si no es administrador, lo devuelve al inicio
-    useEffect(() => {
-        if (!esAdmin) {
-            navigate('/')
-        }
-    }, [esAdmin, navigate])
-
-    if (!esAdmin) {
-        return null
-    }
+    const usuario = obtenerSesion()
 
     return (
         <div className="admin-layout">
@@ -30,7 +15,7 @@ function AdminLayout() {
             <main className="admin-main">
 
                 <div className="admin-topbar">
-                    <span className="text-muted">Panel de administración</span>
+                    <span className="text-muted">{usuario.rol === 'Vendedor' ? 'Panel de ventas' : 'Panel de administración'}</span>
                     <span className="fw-semibold">{usuario.nombre || usuario.correo}</span>
                 </div>
 

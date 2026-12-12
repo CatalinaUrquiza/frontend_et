@@ -1,34 +1,20 @@
-import CardProducto from '../componentes/moleculas/CardProducto'
+import ListaProductos from '../componentes/organismos/ListaProductos'
 import { obtenerProductos } from '../datos/productos'
+import { estaEnOferta } from '../utils/catalogo'
 
 function Ofertas() {
 
-    const productos = obtenerProductos()
-
     // Solo los productos que tienen precio de oferta
-    const enOferta = productos.filter(p => p.precioOferta)
+    const enOferta = obtenerProductos().filter(estaEnOferta)
 
     return (
-        <div className="container mt-4">
+        <section className="container mt-4">
 
             <h2>Ofertas</h2>
 
-            <div className="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+            <ListaProductos productos={enOferta} />
 
-                {enOferta.map(p => (
-                    <CardProducto
-                        key={p.id}
-                        id={p.id}
-                        titulo={p.nombre}
-                        precio={p.precio}
-                        precioOferta={p.precioOferta}
-                        imagen={p.imagen}
-                    />
-                ))}
-
-            </div>
-
-        </div>
+        </section>
     )
 }
 

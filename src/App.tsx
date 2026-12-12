@@ -1,8 +1,11 @@
+import { useEffect } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import Inicio from './paginas/Inicio'
 import Productos from './paginas/Productos'
 import Navbar from './componentes/organismos/Navbar'
 import Footer from './componentes/organismos/Footer'
+import Avisos from './componentes/organismos/Avisos'
+import RutaProtegida from './componentes/organismos/RutaProtegida'
 import QuienesSomos from './paginas/quienesSomos'
 import Contacto from './paginas/Contacto'
 import DetalleProducto from './paginas/DetalleProducto'
@@ -14,6 +17,7 @@ import Ofertas from './paginas/Ofertas'
 import AdminLayout from './paginas/admin/AdminLayout'
 import AdminDashboard from './paginas/admin/AdminDashboard'
 import AdminProductos from './paginas/admin/AdminProductos'
+import AdminProductoDetalle from './paginas/admin/AdminProductoDetalle'
 import AdminProductoForm from './paginas/admin/AdminProductoForm'
 import AdminOrdenes from './paginas/admin/AdminOrdenes'
 import AdminBoleta from './paginas/admin/AdminBoleta'
@@ -31,6 +35,11 @@ import AdminPerfil from './paginas/admin/AdminPerfil'
 function App() {
 
   const { pathname } = useLocation()
+
+  // Al cambiar de página, parte desde arriba
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
 
   const rutas = (
     <Routes>
@@ -102,28 +111,37 @@ function App() {
         element = {<DetalleProducto />}
       />
 
-      {/* Panel de administración */}
-      <Route path = "/admin" element = {<AdminLayout />}>
-        <Route index element = {<AdminDashboard />} />
+      {/* Panel: cada grupo de rutas indica qué roles pueden entrar */}
+      <Route element = {<RutaProtegida roles = {['Administrador', 'Vendedor']} />}>
+        <Route path = "/admin" element = {<AdminLayout />}>
 
-        <Route path = "productos" element = {<AdminProductos />} />
-        <Route path = "productos/nuevo" element = {<AdminProductoForm />} />
-        <Route path = "productos/editar/:id" element = {<AdminProductoForm />} />
+          {/* Administrador y vendedor (el vendedor solo puede mirar) */}
+          <Route path = "productos" element = {<AdminProductos />} />
+          <Route path = "productos/:id" element = {<AdminProductoDetalle />} />
+          <Route path = "ordenes" element = {<AdminOrdenes />} />
+          <Route path = "ordenes/:numero" element = {<AdminBoleta />} />
 
-        <Route path = "ordenes" element = {<AdminOrdenes />} />
-        <Route path = "ordenes/:numero" element = {<AdminBoleta />} />
+          {/* Solo administrador */}
+          <Route element = {<RutaProtegida roles = {['Administrador']} />}>
+            <Route index element = {<AdminDashboard />} />
 
-        <Route path = "usuarios" element = {<AdminUsuarios />} />
-        <Route path = "usuarios/nuevo" element = {<AdminUsuarioForm />} />
-        <Route path = "usuarios/editar/:correo" element = {<AdminUsuarioForm />} />
-        <Route path = "usuarios/:correo" element = {<AdminUsuarioDetalle />} />
+            <Route path = "productos/nuevo" element = {<AdminProductoForm />} />
+            <Route path = "productos/editar/:id" element = {<AdminProductoForm />} />
 
-        <Route path = "categorias" element = {<AdminCategorias />} />
-        <Route path = "categorias/nueva" element = {<AdminCategoriaForm />} />
-        <Route path = "categorias/editar/:id" element = {<AdminCategoriaForm />} />
+            <Route path = "usuarios" element = {<AdminUsuarios />} />
+            <Route path = "usuarios/nuevo" element = {<AdminUsuarioForm />} />
+            <Route path = "usuarios/editar/:correo" element = {<AdminUsuarioForm />} />
+            <Route path = "usuarios/:correo" element = {<AdminUsuarioDetalle />} />
 
-        <Route path = "reportes" element = {<AdminReportes />} />
-        <Route path = "perfil" element = {<AdminPerfil />} />
+            <Route path = "categorias" element = {<AdminCategorias />} />
+            <Route path = "categorias/nueva" element = {<AdminCategoriaForm />} />
+            <Route path = "categorias/editar/:id" element = {<AdminCategoriaForm />} />
+
+            <Route path = "reportes" element = {<AdminReportes />} />
+            <Route path = "perfil" element = {<AdminPerfil />} />
+          </Route>
+
+        </Route>
       </Route>
 
     </Routes>
@@ -140,6 +158,7 @@ function App() {
       <Navbar />
       <main className="flex-grow-1">{rutas}</main>
       <Footer />
+      <Avisos />
     </div>
   )
 }

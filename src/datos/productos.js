@@ -1,5 +1,7 @@
 // Base de datos simulada que pide la pauta
 
+import { descripciones } from './descripciones'
+
 const productosIniciales = [
 
     // ===== Materiales de construcción =====
@@ -116,10 +118,12 @@ const CLAVE = 'productosFerreteria'
 /** @returns {any[]} */
 export function obtenerProductos() {
     const guardado = localStorage.getItem(CLAVE)
-    if (guardado) {
-        return JSON.parse(guardado)
-    }
-    return productosIniciales.map(p => ({ stock: 20, stockCritico: 5, ...p }))
+    const lista = guardado
+        ? JSON.parse(guardado)
+        : productosIniciales.map(p => ({ stock: 20, stockCritico: 5, ...p }))
+
+    // Si el producto no trae descripción, se usa la de descripciones.js
+    return lista.map(p => ({ descripcion: descripciones[p.id] ?? '', ...p }))
 }
 
 function guardarProductos(lista) {
