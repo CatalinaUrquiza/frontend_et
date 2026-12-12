@@ -1,8 +1,8 @@
-import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import CampoFormulario from '../componentes/moleculas/CampoFormulario'
-import CampoSelect from '../componentes/moleculas/CampoSelect'
-import { regionesYcomunas } from '../datos/regiones'
+import CampoTexto from '../componentes/moleculas/CampoTexto'
+import CamposRegionComuna from '../componentes/moleculas/CamposRegionComuna'
+import useFormulario from '../hooks/useFormulario'
 import { obtenerCarrito, calcularTotal, datosClienteInicial, validarCliente, procesarPago } from '../utils/carrito'
 import type { ItemCarrito, DatosCliente } from '../utils/tipos'
 
@@ -15,34 +15,10 @@ function Checkout() {
     const total = calcularTotal(carrito)
 
     // Si hay sesión iniciada, los datos del cliente vienen completos
-    const [cliente, setCliente] = useState<DatosCliente>(datosClienteInicial)
+    const { valores: cliente, campo, cambiar, enviar } = useFormulario<DatosCliente>(datosClienteInicial, validarCliente)
 
-    // Comunas de la región elegida
-    const regiones = regionesYcomunas as Record<string, string[]>
-    const comunas = regiones[cliente.region] ?? []
-
-    // Devuelve la función que actualiza un campo del formulario
-    const cambiar = (campo: keyof DatosCliente) => (valor: string) => {
-        setCliente({ ...cliente, [campo]: valor })
-    }
-
-    // Al cambiar la región, se reinicia la comuna
-    const cambiarRegion = (valor: string) => {
-        setCliente({ ...cliente, region: valor, comuna: "" })
-    }
-
-    const manejarEnvio = (e: React.SubmitEvent<HTMLFormElement>) => {
-        e.preventDefault()
-
-        const errores = validarCliente(cliente)
-        const mensajes = Object.values(errores) as string[]
-
-        if (mensajes.length > 0) {
-            alert(mensajes.join("\n"))
-            return
-        }
-
-        // Simula el pago y muestra la pantalla según el resultado
+    // Simula el pago y muestra la pantalla según el resultado
+    const pagar = () => {
         const pedido = procesarPago(cliente)
         navigate(pedido.estado === "exitoso" ? "/pago-correcto" : "/pago-error")
     }
@@ -66,7 +42,7 @@ function Checkout() {
             <div className="row justify-content-center">
                 <div className="col-lg-9">
 
-                    <form onSubmit={manejarEnvio} noValidate className="bg-white p-4 rounded shadow-sm border">
+                    <form onSubmit={enviar(pagar)} noValidate className="bg-white p-4 rounded shadow-sm border">
 
                         <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                             <div>
@@ -115,27 +91,24 @@ function Checkout() {
                                 <CampoFormulario
                                     etiqueta="Nombre *"
                                     tipo="text"
-                                    nombre="nombre"
-                                    valor={cliente.nombre}
-                                    alCambiar={cambiar("nombre")}
+                                    autoCompletar="given-name"
+                                    {...campo("nombre")}
                                 />
                             </div>
                             <div className="col-md-6">
                                 <CampoFormulario
                                     etiqueta="Apellidos *"
                                     tipo="text"
-                                    nombre="apellidos"
-                                    valor={cliente.apellidos}
-                                    alCambiar={cambiar("apellidos")}
+                                    autoCompletar="family-name"
+                                    {...campo("apellidos")}
                                 />
                             </div>
                             <div className="col-md-6">
                                 <CampoFormulario
                                     etiqueta="Correo *"
                                     tipo="email"
-                                    nombre="correo"
-                                    valor={cliente.correo}
-                                    alCambiar={cambiar("correo")}
+                                    autoCompletar="email"
+                                    {...campo("correo")}
                                 />
                             </div>
                         </div>
@@ -149,52 +122,32 @@ function Checkout() {
                                 <CampoFormulario
                                     etiqueta="Calle *"
                                     tipo="text"
-                                    nombre="calle"
-                                    valor={cliente.calle}
-                                    alCambiar={cambiar("calle")}
+                                    autoCompletar="street-address"
+                                    {...campo("calle")}
                                 />
                             </div>
                             <div className="col-md-6">
                                 <CampoFormulario
                                     etiqueta="Departamento (opcional)"
                                     tipo="text"
-                                    nombre="departamento"
-                                    valor={cliente.departamento}
-                                    alCambiar={cambiar("departamento")}
-                                />
-                            </div>
-                            <div className="col-md-6">
-                                <CampoSelect
-                                    etiqueta="Región *"
-                                    nombre="region"
-                                    valor={cliente.region}
-                                    opciones={Object.keys(regionesYcomunas)}
-                                    textoInicial="Seleccione una región"
-                                    alCambiar={cambiarRegion}
-                                />
-                            </div>
-                            <div className="col-md-6">
-                                <CampoSelect
-                                    etiqueta="Comuna *"
-                                    nombre="comuna"
-                                    valor={cliente.comuna}
-                                    opciones={comunas}
-                                    textoInicial="Seleccione una comuna"
-                                    alCambiar={cambiar("comuna")}
+                                    autoCompletar="address-line2"
+                                    {...campo("departamento")}
                                 />
                             </div>
                         </div>
 
-                        <div className="mb-4">
-                            <label className="form-label">Indicaciones para la entrega (opcional)</label>
-                            <textarea
-                                className="form-control"
-                                rows={3}
-                                placeholder="Ej: Entre calles, color del edificio, no tiene timbre."
-                                value={cliente.indicaciones}
-                                onChange={(e) => cambiar("indicaciones")(e.target.value)}
-                            />
-                        </div>
+                        <CamposRegionComuna
+                            region={campo("region")}
+                            comuna={campo("comuna")}
+                            alCambiarRegion={(region) => cambiar({ region, comuna: "" })}
+                        />
+
+                        <CampoTexto
+                            etiqueta="Indicaciones para la entrega (opcional)"
+                            maximo={300}
+                            placeholder="Ej: Entre calles, color del edificio, no tiene timbre."
+                            {...campo("indicaciones")}
+                        />
 
                         <div className="d-flex justify-content-between flex-wrap gap-2">
                             <Link to="/carrito" className="btn btn-outline-secondary">Volver al carrito</Link>

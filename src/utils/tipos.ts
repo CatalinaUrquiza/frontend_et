@@ -38,6 +38,27 @@ export interface Usuario {
     clave: string;
     rol: string;
     nombre?: string;
+    run?: string;
+    apellidos?: string;
+    fechaNacimiento?: string;
+    region?: string;
+    comuna?: string;
+    direccion?: string;
+}
+
+// Campos del formulario de registro y de usuarios (todo es texto mientras se escribe)
+export interface DatosUsuario {
+    run: string;
+    nombre: string;
+    apellidos: string;
+    correo: string;
+    clave: string;
+    confirmarClave: string;
+    fechaNacimiento: string;
+    region: string;
+    comuna: string;
+    direccion: string;
+    rol: string;
 }
 
 export interface Categoria {

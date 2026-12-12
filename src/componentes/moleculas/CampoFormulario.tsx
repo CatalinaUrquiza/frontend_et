@@ -1,4 +1,5 @@
 import Input from "../atomos/Input";
+import MensajeCampo from "../atomos/MensajeCampo";
 
 type Props = {
     etiqueta: string;
@@ -6,24 +7,34 @@ type Props = {
     nombre: string;
     valor: string; // Recibe el valor del campo
     alCambiar: (valor: string) => void; // Recibe la funcion que actualiza el valor
+    alSalir?: () => void;
+    error?: string;
+    ayuda?: string; // Sugerencia que se muestra bajo el campo
+    placeholder?: string;
+    autoCompletar?: string;
+    sugerencias?: string[];
 };
 
-function CampoFormulario({ etiqueta, tipo, nombre, valor, alCambiar }: Props) {
+function CampoFormulario({ etiqueta, nombre, error, ayuda, ...resto }: Props) {
+
+    const idMensaje = `${nombre}-mensaje`
+
     return (
         <div className="mb-3">
-            <label className="form-label">
+            <label className="form-label" htmlFor={nombre}>
                 {etiqueta}
             </label>
 
             <Input
-                tipo = {tipo}
-                nombre = {nombre}
-                valor = {valor}
-                alCambiar = {alCambiar}
+                nombre={nombre}
+                error={error}
+                descritoPor={error || ayuda ? idMensaje : undefined}
+                {...resto}
             />
+
+            <MensajeCampo id={idMensaje} error={error} ayuda={ayuda} />
         </div>
     );
-    
 }
 
 export default CampoFormulario;

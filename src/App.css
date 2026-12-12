@@ -278,3 +278,56 @@ h2 {
     border-color: #d95a10;
     color: white;
 }
+
+/* ===== Navbar: en pantallas chicas el nombre puede ocupar dos líneas ===== */
+.navbar-nombre {
+    white-space: normal;
+    line-height: 1.2;
+}
+
+.navbar .navbar-brand {
+    flex-shrink: 1;
+    min-width: 0;
+    max-width: 55%;
+}
+
+.navbar .nav-link.active {
+    color: #ff6600; /* naranja del logo */
+}
+
+/* ===== Footer ===== */
+.footer a {
+    display: inline-block;
+    padding: 0.2rem 0;
+    color: rgba(255, 255, 255, 0.7);
+    text-decoration: none;
+}
+
+.footer a:hover,
+.footer a:focus {
+    color: #ff6600;
+}
+
+/* ===== Tablets y PC ===== */
+@media (min-width: 768px) {
+    .navbar .navbar-brand {
+        max-width: none;
+    }
+
+    .footer-categorias {
+        columns: 2; /* reparte las categorías en dos columnas */
+    }
+}
+
+/* ===== Panel de administración en celulares: el menú pasa arriba ===== */
+@media (max-width: 767.98px) {
+    .admin-layout {
+        flex-direction: column;
+    }
+
+    .admin-sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+    }
+}

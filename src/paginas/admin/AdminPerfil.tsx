@@ -1,20 +1,24 @@
-import React, { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import CampoFormulario from '../../componentes/moleculas/CampoFormulario'
+import Alerta from '../../componentes/atomos/Alerta'
+import useFormulario from '../../hooks/useFormulario'
+import { validarPerfil } from '../../utils/validaciones'
 import { buscarUsuario, actualizarUsuario, esDePrueba } from '../../datos/usuarios'
 
 function AdminPerfil() {
-
-    const navigate = useNavigate()
 
     // Quién tiene la sesión iniciada
     const guardado = localStorage.getItem('usuarioActivo')
     const activo = guardado ? JSON.parse(guardado) : null
 
-    const [nombre, setNombre] = useState(activo?.nombre ?? "")
-    const [claveActual, setClaveActual] = useState("")
-    const [claveNueva, setClaveNueva] = useState("")
-    const [claveRepetida, setClaveRepetida] = useState("")
+    const { valores, campo, enviar, reiniciar } = useFormulario(
+        { nombre: (activo?.nombre ?? "") as string, claveActual: "", clave: "", confirmarClave: "" },
+        validarPerfil
+    )
+
+    const [aviso, setAviso] = useState("")
+    const [error, setError] = useState("")
 
     if (!activo) {
         return (
@@ -45,33 +49,19 @@ function AdminPerfil() {
         )
     }
 
-    const manejarEnvio = (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault()
+    const guardar = () => {
+        setAviso("")
+        setError("")
 
-        if (nombre.trim() === "") {
-            alert("Debe ingresar su nombre")
-            return
-        }
-
-        const datos: { nombre: string, clave?: string } = { nombre: nombre.trim() }
+        const datos: { nombre: string, clave?: string } = { nombre: valores.nombre.trim() }
 
         // Solo se cambia la contraseña si escribió una nueva
-        if (claveNueva !== "" || claveActual !== "" || claveRepetida !== "") {
-            const registro = buscarUsuario(activo.correo)
-
-            if (!registro || registro.clave !== claveActual) {
-                alert("La contraseña actual no es correcta")
+        if (valores.clave !== "") {
+            if (buscarUsuario(activo.correo)?.clave !== valores.claveActual) {
+                setError("La contraseña actual no es correcta")
                 return
             }
-            if (claveNueva === "") {
-                alert("Debe ingresar la nueva contraseña")
-                return
-            }
-            if (claveNueva !== claveRepetida) {
-                alert("Las contraseñas nuevas no coinciden")
-                return
-            }
-            datos.clave = claveNueva
+            datos.clave = valores.clave
         }
 
         actualizarUsuario(activo.correo, datos)
@@ -79,8 +69,8 @@ function AdminPerfil() {
         // Se actualiza también la sesión para que la barra superior muestre el nombre nuevo
         localStorage.setItem('usuarioActivo', JSON.stringify({ ...activo, ...datos }))
 
-        alert("Perfil actualizado")
-        navigate('/admin')
+        reiniciar({ nombre: datos.nombre, claveActual: "", clave: "", confirmarClave: "" })
+        setAviso("Perfil actualizado")
     }
 
     return (
@@ -91,20 +81,23 @@ function AdminPerfil() {
 
                 <div className="card shadow-sm p-4">
 
-                    <form onSubmit={manejarEnvio} noValidate>
+                    <form onSubmit={enviar(guardar)} noValidate>
+
+                        <Alerta tipo="success" mensaje={aviso} />
+                        <Alerta tipo="danger" mensaje={error} />
 
                         {/* El correo es el identificador y el rol lo define otro administrador */}
                         <p className="text-muted mb-1">Correo: <strong>{activo.correo}</strong></p>
                         <p className="text-muted">Rol: <strong>{activo.rol}</strong></p>
 
-                        <CampoFormulario etiqueta="Nombre" tipo="text" nombre="nombre" valor={nombre} alCambiar={setNombre} />
+                        <CampoFormulario etiqueta="Nombre *" tipo="text" autoCompletar="name" {...campo("nombre")} />
 
                         <hr />
                         <h6 className="mb-3">Cambiar contraseña (opcional)</h6>
 
-                        <CampoFormulario etiqueta="Contraseña actual" tipo="password" nombre="claveActual" valor={claveActual} alCambiar={setClaveActual} />
-                        <CampoFormulario etiqueta="Nueva contraseña" tipo="password" nombre="claveNueva" valor={claveNueva} alCambiar={setClaveNueva} />
-                        <CampoFormulario etiqueta="Repetir nueva contraseña" tipo="password" nombre="claveRepetida" valor={claveRepetida} alCambiar={setClaveRepetida} />
+                        <CampoFormulario etiqueta="Contraseña actual" tipo="password" autoCompletar="current-password" {...campo("claveActual")} />
+                        <CampoFormulario etiqueta="Nueva contraseña" tipo="password" ayuda="Entre 4 y 10 caracteres" autoCompletar="new-password" {...campo("clave")} />
+                        <CampoFormulario etiqueta="Repetir nueva contraseña" tipo="password" autoCompletar="new-password" {...campo("confirmarClave")} />
 
                         <div className="d-flex gap-2">
                             <button type="submit" className="btn btn-dark">Guardar cambios</button>

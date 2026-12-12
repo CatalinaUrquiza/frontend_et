@@ -49,7 +49,9 @@ function AdminUsuarioDetalle() {
                         <div className="card-body">
                             <h5 className="mb-3">Datos</h5>
                             <p className="mb-1"><strong>Correo:</strong> {usuario.correo}</p>
-                            <p className="mb-1"><strong>Nombre:</strong> {usuario.nombre || "—"}</p>
+                            <p className="mb-1"><strong>Nombre:</strong> {[usuario.nombre, usuario.apellidos].filter(Boolean).join(" ") || "—"}</p>
+                            <p className="mb-1"><strong>RUN:</strong> {usuario.run || "—"}</p>
+                            <p className="mb-1"><strong>Dirección:</strong> {[usuario.direccion, usuario.comuna, usuario.region].filter(Boolean).join(", ") || "—"}</p>
                             <p className="mb-0"><strong>Rol:</strong> {usuario.rol}</p>
                             {esDePrueba(usuario.correo) && (
                                 <p className="text-muted small mt-3 mb-0">Usuario de prueba predefinido.</p>

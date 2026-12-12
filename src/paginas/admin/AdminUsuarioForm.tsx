@@ -1,8 +1,10 @@
-import React, { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import CampoFormulario from '../../componentes/moleculas/CampoFormulario'
 import CampoSelect from '../../componentes/moleculas/CampoSelect'
+import CamposUsuario from '../../componentes/organismos/CamposUsuario'
+import useFormulario from '../../hooks/useFormulario'
 import { buscarUsuario, guardarUsuario, actualizarUsuario, esDePrueba, roles } from '../../datos/usuarios'
+import { validarClaves, validarDatosUsuario } from '../../utils/validaciones'
+import type { DatosUsuario, Usuario } from '../../utils/tipos'
 
 function AdminUsuarioForm() {
 
@@ -10,16 +12,46 @@ function AdminUsuarioForm() {
 
     // Si la URL trae un correo, estamos editando; si no, creando
     const { correo: correoUrl } = useParams()
-    const existente = correoUrl ? buscarUsuario(correoUrl) : undefined
-    const editando = existente !== undefined
+    const existente: Usuario | undefined = correoUrl ? buscarUsuario(correoUrl) : undefined
 
-    const [correo, setCorreo] = useState(existente?.correo ?? "")
-    const [nombre, setNombre] = useState(existente?.nombre ?? "")
-    const [clave, setClave] = useState("")
-    const [rol, setRol] = useState(existente?.rol ?? "")
+    const validar = (v: DatosUsuario) => {
+        const errores: { [campo: string]: string } = { ...validarDatosUsuario(v) }
+
+        if (existente) {
+            // El correo no se puede cambiar al editar, así que no se valida
+            delete errores.correo
+        } else if (!errores.correo && buscarUsuario(v.correo.trim())) {
+            errores.correo = "Ya existe un usuario con ese correo"
+        }
+
+        // Al editar, dejar la contraseña vacía significa mantener la anterior
+        if (!existente || v.clave !== "" || v.confirmarClave !== "") {
+            Object.assign(errores, validarClaves(v.clave, v.confirmarClave))
+        }
+
+        if (v.rol === "") errores.rol = "Debe seleccionar un rol"
+
+        return errores
+    }
+
+    const formulario = useFormulario<DatosUsuario>({
+        run: existente?.run ?? "",
+        nombre: existente?.nombre ?? "",
+        apellidos: existente?.apellidos ?? "",
+        correo: existente?.correo ?? "",
+        clave: "",
+        confirmarClave: "",
+        fechaNacimiento: existente?.fechaNacimiento ?? "",
+        region: existente?.region ?? "",
+        comuna: existente?.comuna ?? "",
+        direccion: existente?.direccion ?? "",
+        rol: existente?.rol ?? ""
+    }, validar)
+
+    const { valores, campo, enviar } = formulario
 
     // Los usuarios de prueba no se pueden editar
-    if (editando && esDePrueba(existente.correo)) {
+    if (existente && esDePrueba(existente.correo)) {
         return (
             <div>
                 <h2>Usuario de prueba</h2>
@@ -29,87 +61,51 @@ function AdminUsuarioForm() {
         )
     }
 
-    const manejarEnvio = (e: React.SubmitEvent<HTMLFormElement>) => {
-        e.preventDefault()
-
-        if (!editando) {
-            if (correo.trim() === "" || !correo.includes("@")) {
-                alert("Debe ingresar un correo válido")
-                return
-            }
-            if (buscarUsuario(correo.trim()) !== undefined) {
-                alert("Ya existe un usuario con ese correo")
-                return
-            }
-            if (clave === "") {
-                alert("Debe ingresar una contraseña")
-                return
-            }
+    const guardar = () => {
+        const datos = {
+            run: valores.run.trim().toUpperCase(),
+            nombre: valores.nombre.trim(),
+            apellidos: valores.apellidos.trim(),
+            fechaNacimiento: valores.fechaNacimiento,
+            region: valores.region,
+            comuna: valores.comuna,
+            direccion: valores.direccion.trim(),
+            rol: valores.rol,
+            // La contraseña solo se incluye si escribió una
+            ...(valores.clave !== "" ? { clave: valores.clave } : {})
         }
 
-        if (nombre.trim() === "") {
-            alert("Debe ingresar el nombre")
-            return
-        }
-
-        if (rol === "") {
-            alert("Debe seleccionar un rol")
-            return
-        }
-
-        if (editando) {
-            const datos: { nombre: string, rol: string, clave?: string } = { nombre: nombre.trim(), rol }
-            // Si deja la contraseña vacía, se mantiene la anterior
-            if (clave !== "") {
-                datos.clave = clave
-            }
+        if (existente) {
             actualizarUsuario(existente.correo, datos)
             navigate(`/admin/usuarios/${encodeURIComponent(existente.correo)}`)
         } else {
-            guardarUsuario({ correo: correo.trim(), clave, rol, nombre: nombre.trim() })
+            guardarUsuario({ correo: valores.correo.trim(), ...datos })
             navigate('/admin/usuarios')
         }
     }
 
     return (
         <div className="row justify-content-center">
-            <div className="col-12 col-lg-6">
+            <div className="col-12 col-lg-8">
 
-                <h2 className="mb-4">{editando ? "Editar usuario" : "Nuevo usuario"}</h2>
+                <h2 className="mb-4">{existente ? "Editar usuario" : "Nuevo usuario"}</h2>
 
                 <div className="card shadow-sm p-4">
 
-                    <form onSubmit={manejarEnvio} noValidate>
+                    <form onSubmit={enviar(guardar)} noValidate>
 
-                        {/* El correo es el identificador, no se cambia al editar */}
-                        {editando ? (
-                            <p className="text-muted">Correo: <strong>{correo}</strong></p>
-                        ) : (
-                            <CampoFormulario etiqueta="Correo" tipo="email" nombre="correo" valor={correo} alCambiar={setCorreo} />
-                        )}
-
-                        <CampoFormulario etiqueta="Nombre" tipo="text" nombre="nombre" valor={nombre} alCambiar={setNombre} />
-
-                        <CampoFormulario
-                            etiqueta={editando ? "Nueva contraseña (vacío = no cambiar)" : "Contraseña"}
-                            tipo="password"
-                            nombre="clave"
-                            valor={clave}
-                            alCambiar={setClave}
-                        />
+                        <CamposUsuario formulario={formulario} editando={existente !== undefined} />
 
                         <CampoSelect
-                            etiqueta="Rol"
-                            nombre="rol"
-                            valor={rol}
+                            etiqueta="Tipo de usuario *"
                             opciones={roles}
                             textoInicial="Seleccione un rol"
-                            alCambiar={setRol}
+                            {...campo("rol")}
                         />
 
                         <div className="d-flex gap-2">
                             <button type="submit" className="btn btn-dark">
-                                {editando ? "Guardar cambios" : "Crear usuario"}
+                                {existente ? "Guardar cambios" : "Crear usuario"}
                             </button>
                             <Link to="/admin/usuarios" className="btn btn-outline-secondary">Cancelar</Link>
                         </div>

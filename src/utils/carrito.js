@@ -159,6 +159,7 @@ export function datosClienteInicial() {
 }
 
 // Devuelve un objeto con los errores. Si está vacío, el formulario es válido.
+/** @returns {{ [campo: string]: string }} */
 export function validarCliente(c) {
     const errores = {}
     if (c.nombre.trim() === '') errores.nombre = 'Debe ingresar su nombre'
@@ -168,6 +169,13 @@ export function validarCliente(c) {
     if (c.calle.trim() === '') errores.calle = 'Debe ingresar la calle'
     if (c.region === '') errores.region = 'Debe seleccionar una región'
     if (c.comuna === '') errores.comuna = 'Debe seleccionar una comuna'
+
+    // Largos máximos, los mismos que pide el anexo para los datos del usuario
+    const maximos = { nombre: 50, apellidos: 100, correo: 100, calle: 300, indicaciones: 300 }
+    Object.entries(maximos).forEach(([campo, maximo]) => {
+        if (c[campo].length > maximo) errores[campo] = `Máximo ${maximo} caracteres`
+    })
+
     return errores
 }
 

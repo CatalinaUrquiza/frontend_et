@@ -67,8 +67,10 @@ function DetalleProducto() {
                             </p>
                         )}
                         <p className="precio-detalle">
-                            ${precioFinal.toLocaleString('es-CL')}
+                            {precioFinal === 0 ? "Gratis" : `$${precioFinal.toLocaleString('es-CL')}`}
                         </p>
+
+                        {producto.descripcion && <p>{producto.descripcion}</p>}
 
                         <hr />
 

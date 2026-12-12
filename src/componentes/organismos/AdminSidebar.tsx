@@ -29,7 +29,7 @@ function AdminSidebar() {
             </Link>
 
             {/* NavLink agrega solo la clase "active" a la página actual */}
-            <nav className="nav flex-column gap-1">
+            <nav className="nav flex-md-column gap-1">
                 {enlaces.map(e => (
                     <NavLink key={e.ruta} to={e.ruta} end={e.exacto} className="nav-link">
                         <i className={`bi ${e.icono}`}></i>
@@ -38,7 +38,7 @@ function AdminSidebar() {
                 ))}
             </nav>
 
-            <div className="mt-auto d-grid gap-2">
+            <div className="mt-3 mt-md-auto d-flex flex-md-column gap-2">
                 <Link to="/" className="btn btn-outline-light">Tienda</Link>
                 <button className="btn btn-danger" onClick={cerrarSesion}>Cerrar sesión</button>
             </div>

@@ -51,7 +51,7 @@ function CardProducto({ id, titulo, precio, precioOferta, imagen }: CardProps) {
                         </>
                     ) : (
                         <p className="card-text fs-5">
-                            ${precio.toLocaleString('es-CL')}
+                            {precio === 0 ? "Gratis" : `$${precio.toLocaleString('es-CL')}`}
                         </p>
                     )}
 

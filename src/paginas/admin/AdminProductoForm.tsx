@@ -1,9 +1,31 @@
-import React, { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import CampoFormulario from '../../componentes/moleculas/CampoFormulario'
 import CampoSelect from '../../componentes/moleculas/CampoSelect'
+import CampoTexto from '../../componentes/moleculas/CampoTexto'
+import Alerta from '../../componentes/atomos/Alerta'
+import useFormulario from '../../hooks/useFormulario'
 import { obtenerProducto, crearProducto, actualizarProducto } from '../../datos/productos'
 import { obtenerCategorias } from '../../datos/categorias'
+import { validarProducto } from '../../utils/validaciones'
+
+// Se usa cuando el producto no tiene imagen (es un campo opcional)
+const IMAGEN_POR_DEFECTO = "/img/Logo.png"
+
+// Todos los campos son texto mientras se escriben; se convierten al guardar
+interface ValoresProducto {
+    codigo: string
+    nombre: string
+    descripcion: string
+    precio: string
+    precioOferta: string
+    marca: string
+    categoria: string
+    subcategoria: string
+    unidad: string
+    imagen: string
+    stock: string
+    stockCritico: string
+}
 
 function AdminProductoForm() {
 
@@ -15,69 +37,55 @@ function AdminProductoForm() {
     const existente = id ? obtenerProducto(id) : undefined
     const editando = existente !== undefined
 
-    const [codigo, setCodigo] = useState(existente?.id ?? "")
-    const [nombre, setNombre] = useState(existente?.nombre ?? "")
-    const [precio, setPrecio] = useState(String(existente?.precio ?? ""))
-    const [precioOferta, setPrecioOferta] = useState(String(existente?.precioOferta ?? ""))
-    const [marca, setMarca] = useState(existente?.marca ?? "")
-    const [categoria, setCategoria] = useState(existente?.categoria ?? "")
-    const [subcategoria, setSubcategoria] = useState(existente?.subcategoria ?? "")
-    const [unidad, setUnidad] = useState(existente?.unidad ?? "")
-    const [imagen, setImagen] = useState(existente?.imagen ?? "")
-    const [stock, setStock] = useState(String(existente?.stock ?? "20"))
-    const [stockCritico, setStockCritico] = useState(String(existente?.stockCritico ?? "5"))
-
-    const manejarEnvio = (e: React.SubmitEvent<HTMLFormElement>) => {
-        e.preventDefault()
-
-        if (codigo.trim() === "" || nombre.trim() === "") {
-            alert("Debe ingresar el código y el nombre")
-            return
-        }
+    const validar = (v: ValoresProducto) => {
+        const errores: { [campo: string]: string } = { ...validarProducto(v) }
 
         // Al crear, el código no puede estar repetido
-        if (!editando && obtenerProducto(codigo) !== undefined) {
-            alert("Ya existe un producto con ese código")
-            return
+        if (!editando && !errores.codigo && obtenerProducto(v.codigo.trim()) !== undefined) {
+            errores.codigo = "Ya existe un producto con ese código"
         }
 
-        if (Number(precio) <= 0) {
-            alert("El precio debe ser mayor a 0")
-            return
-        }
+        return errores
+    }
 
-        if (precioOferta !== "" && Number(precioOferta) >= Number(precio)) {
-            alert("El precio de oferta debe ser menor al precio normal")
-            return
-        }
+    const { valores, campo, enviar } = useFormulario<ValoresProducto>({
+        codigo: existente?.id ?? "",
+        nombre: existente?.nombre ?? "",
+        descripcion: existente?.descripcion ?? "",
+        precio: String(existente?.precio ?? ""),
+        precioOferta: String(existente?.precioOferta ?? ""),
+        marca: existente?.marca ?? "",
+        categoria: existente?.categoria ?? "",
+        subcategoria: existente?.subcategoria ?? "",
+        unidad: existente?.unidad ?? "",
+        imagen: existente?.imagen ?? "",
+        stock: String(existente?.stock ?? (editando ? "" : "20")),
+        stockCritico: String(existente?.stockCritico ?? (editando ? "" : "5"))
+    }, validar)
 
-        if (categoria === "") {
-            alert("Debe seleccionar una categoría")
-            return
-        }
+    // Aviso (no impide guardar) cuando el stock ya está en el nivel crítico
+    const enStockCritico = valores.stock !== "" && valores.stockCritico !== ""
+        && Number(valores.stock) <= Number(valores.stockCritico)
 
-        if (Number(stock) < 0 || Number(stockCritico) < 0) {
-            alert("El stock no puede ser negativo")
-            return
-        }
-
+    const guardar = () => {
         const datos = {
-            nombre,
-            precio: Number(precio),
-            precioOferta: precioOferta === "" ? undefined : Number(precioOferta),
-            marca,
-            categoria,
-            subcategoria,
-            unidad,
-            imagen,
-            stock: Number(stock),
-            stockCritico: Number(stockCritico)
+            nombre: valores.nombre.trim(),
+            descripcion: valores.descripcion.trim(),
+            precio: Number(valores.precio),
+            precioOferta: valores.precioOferta === "" ? undefined : Number(valores.precioOferta),
+            marca: valores.marca.trim(),
+            categoria: valores.categoria,
+            subcategoria: valores.subcategoria.trim(),
+            unidad: valores.unidad.trim(),
+            imagen: valores.imagen.trim() || IMAGEN_POR_DEFECTO,
+            stock: Number(valores.stock),
+            stockCritico: valores.stockCritico === "" ? undefined : Number(valores.stockCritico)
         }
 
         if (editando) {
-            actualizarProducto(codigo, datos)
+            actualizarProducto(existente.id, datos)
         } else {
-            crearProducto({ id: codigo, ...datos })
+            crearProducto({ id: valores.codigo.trim(), ...datos })
         }
 
         navigate('/admin/productos')
@@ -91,34 +99,59 @@ function AdminProductoForm() {
 
                 <div className="card shadow-sm p-4">
 
-                    <form onSubmit={manejarEnvio} noValidate>
+                    <form onSubmit={enviar(guardar)} noValidate>
 
                         {/* El código no se puede cambiar al editar */}
                         {editando ? (
-                            <p className="text-muted">Código: <strong>{codigo}</strong></p>
+                            <p className="text-muted">Código: <strong>{valores.codigo}</strong></p>
                         ) : (
-                            <CampoFormulario etiqueta="Código (ej: MC011)" tipo="text" nombre="codigo" valor={codigo} alCambiar={setCodigo} />
+                            <CampoFormulario etiqueta="Código *" tipo="text" placeholder="MC011" ayuda="Mínimo 3 caracteres" {...campo("codigo")} />
                         )}
 
-                        <CampoFormulario etiqueta="Nombre" tipo="text" nombre="nombre" valor={nombre} alCambiar={setNombre} />
-                        <CampoFormulario etiqueta="Precio" tipo="number" nombre="precio" valor={precio} alCambiar={setPrecio} />
-                        <CampoFormulario etiqueta="Precio de oferta (opcional)" tipo="number" nombre="precioOferta" valor={precioOferta} alCambiar={setPrecioOferta} />
-                        <CampoFormulario etiqueta="Marca" tipo="text" nombre="marca" valor={marca} alCambiar={setMarca} />
+                        <CampoFormulario etiqueta="Nombre *" tipo="text" {...campo("nombre")} />
+                        <CampoTexto etiqueta="Descripción (opcional)" maximo={500} {...campo("descripcion")} />
+
+                        <div className="row">
+                            <div className="col-md-6">
+                                <CampoFormulario etiqueta="Precio *" tipo="number" ayuda="Con 0 se muestra como gratis" {...campo("precio")} />
+                            </div>
+                            <div className="col-md-6">
+                                <CampoFormulario etiqueta="Precio de oferta (opcional)" tipo="number" {...campo("precioOferta")} />
+                            </div>
+                        </div>
 
                         <CampoSelect
-                            etiqueta="Categoría"
-                            nombre="categoria"
-                            valor={categoria}
+                            etiqueta="Categoría *"
                             opciones={categorias}
                             textoInicial="Seleccione una categoría"
-                            alCambiar={setCategoria}
+                            {...campo("categoria")}
                         />
 
-                        <CampoFormulario etiqueta="Subcategoría" tipo="text" nombre="subcategoria" valor={subcategoria} alCambiar={setSubcategoria} />
-                        <CampoFormulario etiqueta="Unidad de venta" tipo="text" nombre="unidad" valor={unidad} alCambiar={setUnidad} />
-                        <CampoFormulario etiqueta="Imagen (ej: /img/MC011.webp)" tipo="text" nombre="imagen" valor={imagen} alCambiar={setImagen} />
-                        <CampoFormulario etiqueta="Stock" tipo="number" nombre="stock" valor={stock} alCambiar={setStock} />
-                        <CampoFormulario etiqueta="Stock crítico (alerta bajo este número)" tipo="number" nombre="stockCritico" valor={stockCritico} alCambiar={setStockCritico} />
+                        <div className="row">
+                            <div className="col-md-6">
+                                <CampoFormulario etiqueta="Subcategoría" tipo="text" {...campo("subcategoria")} />
+                            </div>
+                            <div className="col-md-6">
+                                <CampoFormulario etiqueta="Marca" tipo="text" {...campo("marca")} />
+                            </div>
+                            <div className="col-md-6">
+                                <CampoFormulario etiqueta="Unidad de venta" tipo="text" placeholder="Saco, unidad, galón..." {...campo("unidad")} />
+                            </div>
+                            <div className="col-md-6">
+                                <CampoFormulario etiqueta="Imagen (opcional)" tipo="text" placeholder="/img/MC011.webp" {...campo("imagen")} />
+                            </div>
+                            <div className="col-md-6">
+                                <CampoFormulario etiqueta="Stock *" tipo="number" {...campo("stock")} />
+                            </div>
+                            <div className="col-md-6">
+                                <CampoFormulario etiqueta="Stock crítico (opcional)" tipo="number" ayuda="Avisa al llegar a este número o menos" {...campo("stockCritico")} />
+                            </div>
+                        </div>
+
+                        <Alerta
+                            tipo="warning"
+                            mensaje={enStockCritico ? "Atención: el stock está en el nivel crítico o por debajo." : ""}
+                        />
 
                         <div className="d-flex gap-2">
                             <button type="submit" className="btn btn-dark">

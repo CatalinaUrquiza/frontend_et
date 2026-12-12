@@ -1,65 +1,53 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import CampoFormulario from "../moleculas/CampoFormulario";
+import CampoTexto from "../moleculas/CampoTexto";
+import Alerta from "../atomos/Alerta";
+import useFormulario from "../../hooks/useFormulario";
+import { validarContacto, sugerirCorreos } from "../../utils/validaciones";
 
 function FormularioContacto(){
 
-    const [nombre, setNombre] = useState("");
-    const [correo, setCorreo] = useState("");
-    const [mensaje, setMensaje] = useState("");
+    const { valores, campo, enviar, reiniciar } = useFormulario(
+        { nombre: "", correo: "", mensaje: "" },
+        validarContacto
+    );
 
-    // Valida los datos al enviar el formulario
-    const manejarEnvio = (e: React.SubmitEvent<HTMLFormElement>) => {
-        e.preventDefault(); // Evita recargar la pagina
-    
-        if (nombre.trim() === ""){
-            alert("Debe ingresar su nombre");
-            return;
-        }
+    const [aviso, setAviso] = useState("");
 
-        if (correo.trim() === ""){
-            alert("Debe ingresar su correo");
-            return;
-        }
-
-        // Comprueba que el correo tenga un formato válido
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
-            alert("Ingrese un correo válido");
-            return;
-        }
-
-        if (mensaje.trim() === ""){
-            alert("Debe ingresar un mensaje");
-            return;
-        }
-        alert("Formulario enviado correctamente");
-
+    // Solo se ejecuta si todos los campos son válidos.
+    // Por ahora es una simulación: el mensaje se enviará al backend.
+    const enviarMensaje = () => {
+        setAviso(`¡Gracias, ${valores.nombre.trim()}! Recibimos tu mensaje.`);
+        reiniciar();
     };
 
     return(
-        <form onSubmit={manejarEnvio} noValidate>
+        <form onSubmit={enviar(enviarMensaje)} noValidate>
+
+            <Alerta tipo="success" mensaje={aviso} />
 
             <CampoFormulario
-                etiqueta="Nombre Completo"
+                etiqueta="Nombre completo *"
                 tipo="text"
-                nombre="nombre"
-                valor = {nombre}
-                alCambiar={setNombre}
+                autoCompletar="name"
+                {...campo("nombre")}
             />
 
             <CampoFormulario
-                etiqueta="Correo Electrónico"
+                etiqueta="Correo electrónico *"
                 tipo="email"
-                nombre="correo"
-                valor = {correo}
-                alCambiar={setCorreo}
+                placeholder="nombre@gmail.com"
+                ayuda="Se aceptan @duoc.cl, @profesor.duoc.cl y @gmail.com"
+                autoCompletar="email"
+                sugerencias={sugerirCorreos(valores.correo)}
+                {...campo("correo")}
             />
 
-            <CampoFormulario
-                etiqueta="Mensaje"
-                tipo="text"
-                nombre="mensaje"
-                valor = {mensaje}
-                alCambiar={setMensaje}
+            <CampoTexto
+                etiqueta="Mensaje *"
+                maximo={500}
+                placeholder="Cuéntanos qué necesitas"
+                {...campo("mensaje")}
             />
 
             <button type="submit" className="btn btn-primary">
