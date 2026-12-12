@@ -69,10 +69,8 @@ export interface Noticia {
 // Integrante del equipo que hizo el sitio
 export interface Desarrollador {
     nombre: string;
-    rol?: string;
-    descripcion?: string;
-    foto?: string;
-    github?: string;
+    rol: string;
+    foto: string;              // ruta dentro de public
 }
 
 // Tipos de los datos del panel de administración

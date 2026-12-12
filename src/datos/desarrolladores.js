@@ -1,11 +1,13 @@
-// Equipo que desarrolló el sitio (se muestra en Quiénes Somos).
-// Opcionales: rol, descripcion, foto (ruta dentro de public) y github (enlace).
-// Si falta alguno, la tarjeta simplemente no lo muestra.
+// Equipo que desarrolló el sitio (se muestra en Quiénes Somos)
 export const desarrolladores = [
     {
-        nombre: "Catalina Urquiza Olivero"
+        nombre: "Catalina Urquiza Olivero",
+        rol: "Desarrolladora Frontend",
+        foto: "/img/meimei.jpg"
     },
     {
-        nombre: "Felipe Rosales Llantén"
+        nombre: "Felipe Rosales Llantén",
+        rol: "Desarrollador Backend",
+        foto: "/img/emm.jpg"
     }
 ]
