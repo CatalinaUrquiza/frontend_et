@@ -4,7 +4,7 @@ function Contacto() {
 
     return (
         // Contenedor principal con margen superior
-        <div className="container mt-5">
+        <section className="container mt-5">
 
             {/* Fila que centra el contenido */}
             <div className="row justify-content-center">
@@ -16,14 +16,14 @@ function Contacto() {
                     <div className="card shadow-sm p-4">
 
                         {/* Título centrado con margen inferior */}
-                        <h2 className="mb-4 text-center">Formulario de contacto</h2>
+                        <h1 className="mb-4 text-center">Formulario de contacto</h1>
 
                         <FormularioContacto />
 
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
     );
 }
 

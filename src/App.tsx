@@ -12,6 +12,8 @@ import DetalleProducto from './paginas/DetalleProducto'
 import Login from './paginas/Login'
 import Registro from './paginas/Registro'
 import Blogs from './paginas/Blogs'
+import DetalleBlog from './paginas/DetalleBlog'
+import NoEncontrada from './paginas/NoEncontrada'
 import Carrito from './paginas/Carrito'
 import Ofertas from './paginas/Ofertas'
 import AdminLayout from './paginas/admin/AdminLayout'
@@ -84,6 +86,12 @@ function App() {
         element = {<Blogs />}
       />
 
+      {/* Una página por noticia, según su id */}
+      <Route
+        path = "/blogs/:id"
+        element = {<DetalleBlog />}
+      />
+
       <Route
         path = "/carrito"
         element = {<Carrito />}
@@ -121,6 +129,9 @@ function App() {
           <Route path = "ordenes" element = {<AdminOrdenes />} />
           <Route path = "ordenes/:numero" element = {<AdminBoleta />} />
 
+          {/* Dirección del panel que no existe */}
+          <Route path = "*" element = {<NoEncontrada ruta = "/admin" textoEnlace = "Volver al panel" />} />
+
           {/* Solo administrador */}
           <Route element = {<RutaProtegida roles = {['Administrador']} />}>
             <Route index element = {<AdminDashboard />} />
@@ -144,11 +155,17 @@ function App() {
         </Route>
       </Route>
 
+      {/* Cualquier otra dirección: página 404 */}
+      <Route
+        path = "*"
+        element = {<NoEncontrada />}
+      />
+
     </Routes>
   )
 
   // El panel de administración tiene su propio menú y su propio <main>
-  if (pathname.startsWith('/admin')) {
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
     return rutas
   }
 

@@ -51,7 +51,7 @@ function Productos() {
     return (
         <section className="container mt-4">
 
-            <h2>{titulo}</h2>
+            <h1>{titulo}</h1>
 
             <FiltrosProductos
                 filtros={filtros}
@@ -61,6 +61,8 @@ function Productos() {
                 alFiltrar={filtrar}
                 alLimpiar={limpiar}
             />
+
+            <h2 className="visually-hidden">Resultados</h2>
 
             <p className="text-muted" role="status">
                 {lista.length === 1 ? "1 producto" : `${lista.length} productos`}

@@ -27,16 +27,16 @@ function PagoError() {
     }
 
     return (
-        <div className="container my-5">
+        <section className="container my-5">
             <div className="row justify-content-center">
                 <div className="col-lg-9">
 
                     <div className="bg-white p-4 rounded shadow-sm border">
 
-                        <h4 className="fw-bold text-danger">
+                        <h1 className="h4 titulo-seccion fw-bold text-danger">
                             <i className="bi bi-x-circle me-2"></i>
                             No se pudo realizar el pago. nro #{pedido.numero}
-                        </h4>
+                        </h1>
                         <small className="text-muted d-block mb-3">
                             {pedido.motivo} Tu carrito sigue guardado.
                         </small>
@@ -56,7 +56,7 @@ function PagoError() {
 
                 </div>
             </div>
-        </div>
+        </section>
     )
 }
 

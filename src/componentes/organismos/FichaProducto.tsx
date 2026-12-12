@@ -42,7 +42,7 @@ function FichaProducto({ producto }: FichaProps) {
 
                     <p className="text-muted mb-1">Código: {producto.id}</p>
 
-                    <h2 className="detalle-titulo">{producto.nombre}</h2>
+                    <h1 className="detalle-titulo">{producto.nombre}</h1>
 
                     {/* Si hay oferta, muestra el precio anterior tachado */}
                     {estaEnOferta(producto) && (
@@ -58,7 +58,7 @@ function FichaProducto({ producto }: FichaProps) {
 
                     <hr />
 
-                    <h3 className="titulo-especificaciones h5">Especificaciones Técnicas:</h3>
+                    <h2 className="h5 titulo-seccion titulo-especificaciones">Especificaciones Técnicas:</h2>
                     <ul>
                         <li>Marca: {producto.marca}</li>
                         <li>Subcategoría: {producto.subcategoria}</li>

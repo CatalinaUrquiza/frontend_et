@@ -2,6 +2,7 @@ import { useParams } from 'react-router-dom'
 import BotonVolver from '../componentes/atomos/BotonVolver'
 import FichaProducto from '../componentes/organismos/FichaProducto'
 import ListaProductos from '../componentes/organismos/ListaProductos'
+import NoEncontrada from './NoEncontrada'
 import { obtenerProductos } from '../datos/productos'
 import { elegirRelacionados } from '../utils/catalogo'
 import type { Producto } from '../utils/tipos'
@@ -17,10 +18,12 @@ function DetalleProducto() {
     // Si el ID no existe, mostramos un aviso
     if (!producto) {
         return (
-            <div className="container my-5 text-center">
-                <h2>Producto no encontrado</h2>
-                <BotonVolver />
-            </div>
+            <NoEncontrada
+                titulo="Producto no encontrado"
+                mensaje="El producto que buscas no existe o ya no está disponible."
+                ruta="/productos"
+                textoEnlace="Ver todos los productos"
+            />
         )
     }
 

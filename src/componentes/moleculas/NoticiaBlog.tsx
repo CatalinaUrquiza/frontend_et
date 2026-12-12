@@ -1,68 +1,52 @@
-import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import type { Noticia } from '../../utils/tipos'
 
 interface NoticiaProps {
-    titulo: string;
-    resumen: string;
-    imagen: string;
-    tituloDetalle: string;
-    detalle: string;
+    noticia: Noticia;
 }
 
-function NoticiaBlog({ titulo, resumen, imagen, tituloDetalle, detalle }: NoticiaProps) {
-
-    // Controla si el detalle está abierto o cerrado
-    const [abierto, setAbierto] = useState(false)
+// Resumen de una noticia en la lista de blogs; la historia completa está en /blogs/:id
+function NoticiaBlog({ noticia }: NoticiaProps) {
 
     return (
-        <div className="bg-white p-4 p-md-5 rounded shadow-sm mb-5 border">
+        <article className="bg-white p-4 p-md-5 rounded shadow-sm mb-5 border">
 
             <div className="row align-items-center">
 
                 {/* Textos a la izquierda */}
                 <div className="col-md-6 order-2 order-md-1 mt-4 mt-md-0">
 
-                    <h3 className="fw-bold text-uppercase">
-                        {titulo}
-                    </h3>
+                    <h2 className="h3 titulo-seccion fw-bold text-uppercase">
+                        {noticia.titulo}
+                    </h2>
 
                     <p className="text-muted">
-                        {resumen}
+                        {noticia.resumen}
                     </p>
 
-                    {/* Botón que despliega el detalle */}
-                    <button
-                        className="btn btn-outline-dark text-uppercase mt-3 fw-bold rounded-0"
-                        type="button"
-                        onClick={() => setAbierto(!abierto)}
-                        style={{ borderWidth: '2px' }}
+                    {/* aria-label: así cada enlace dice a qué noticia lleva */}
+                    <Link
+                        to={`/blogs/${noticia.id}`}
+                        className="btn btn-outline-dark text-uppercase mt-3 fw-bold rounded-0 border-2"
+                        aria-label={`Ver caso: ${noticia.titulo}`}
                     >
-                        Ver Caso {abierto ? '▲' : '▼'}
-                    </button>
+                        Ver caso
+                    </Link>
 
                 </div>
 
                 {/* Imagen a la derecha */}
                 <div className="col-md-6 order-1 order-md-2">
                     <img
-                        src={imagen}
+                        src={noticia.imagen}
                         className="img-blog-fija"
-                        alt="Imagen No Disponible"
+                        alt={noticia.textoImagen}
                     />
                 </div>
 
             </div>
 
-            {/* Texto que se despliega */}
-            {abierto && (
-                <div className="mt-4">
-                    <div className="card card-body bg-light border-0 p-4">
-                        <h4 className="fw-bold mb-3">{tituloDetalle}</h4>
-                        <p>{detalle}</p>
-                    </div>
-                </div>
-            )}
-
-        </div>
+        </article>
     )
 }
 

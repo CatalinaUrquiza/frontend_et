@@ -18,7 +18,7 @@ function PagoCorrecto() {
     }
 
     return (
-        <div className="container my-5">
+        <section className="container my-5">
             <div className="row justify-content-center">
                 <div className="col-lg-9">
 
@@ -26,10 +26,10 @@ function PagoCorrecto() {
 
                         <p className="text-end text-muted small mb-1">Código orden: {pedido.codigoOrden}</p>
 
-                        <h4 className="fw-bold text-success">
+                        <h1 className="h4 titulo-seccion fw-bold text-success">
                             <i className="bi bi-check-circle me-2"></i>
                             Se ha realizado la compra. nro #{pedido.numero}
-                        </h4>
+                        </h1>
                         <small className="text-muted">Gracias por tu compra, te enviaremos tus productos a la dirección indicada.</small>
 
                         <DetallePedido pedido={pedido} etiquetaTotal="Total pagado" />
@@ -50,7 +50,7 @@ function PagoCorrecto() {
 
                 </div>
             </div>
-        </div>
+        </section>
     )
 }
 

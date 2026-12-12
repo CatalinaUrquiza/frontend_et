@@ -23,14 +23,14 @@ function DetallePedido({ pedido, etiquetaTotal }: DetallePedidoProps) {
 
     return (
         <>
-            <h5 className="fw-bold mt-4">Información del cliente</h5>
+            <h2 className="h5 titulo-seccion fw-bold mt-4">Información del cliente</h2>
             <div className="row">
                 <div className="col-md-4"><CampoLectura etiqueta="Nombre" valor={cliente.nombre} /></div>
                 <div className="col-md-4"><CampoLectura etiqueta="Apellidos" valor={cliente.apellidos} /></div>
                 <div className="col-md-4"><CampoLectura etiqueta="Correo" valor={cliente.correo} /></div>
             </div>
 
-            <h5 className="fw-bold mt-2">Dirección de entrega de los productos</h5>
+            <h2 className="h5 titulo-seccion fw-bold mt-2">Dirección de entrega de los productos</h2>
             <div className="row">
                 <div className="col-md-6"><CampoLectura etiqueta="Calle" valor={cliente.calle} /></div>
                 <div className="col-md-6"><CampoLectura etiqueta="Departamento (opcional)" valor={cliente.departamento} /></div>
@@ -69,7 +69,7 @@ function DetallePedido({ pedido, etiquetaTotal }: DetallePedidoProps) {
             </div>
 
             <div className="text-center bg-white rounded shadow-sm border p-3 mb-3">
-                <h5 className="fw-bold m-0">{etiquetaTotal}: ${total.toLocaleString('es-CL')}</h5>
+                <p className="h5 fw-bold m-0">{etiquetaTotal}: ${total.toLocaleString('es-CL')}</p>
             </div>
         </>
     )

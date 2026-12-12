@@ -9,48 +9,52 @@ function Inicio() {
     const destacados = elegirDestacados(obtenerProductos())
 
     return (
-        <div>
+        <>
+
+            {/* Título de la página: no se ve porque el nombre ya está en el menú,
+                pero lo usan los buscadores y los lectores de pantalla */}
+            <h1 className="visually-hidden">Ferretería Los Maestros, tu ferretería en La Serena</h1>
 
             {/* CARRUSEL DE IMAGENES */}
-            <div className="container my-4 carrusel-contenedor">
+            <section className="container my-4 carrusel-contenedor" aria-label="Información destacada">
 
                 <div id="carruselPrincipal" className="carousel slide rounded overflow-hidden" data-bs-ride="carousel">
 
                     <div className="carousel-indicators">
-                        <button type="button" data-bs-target="#carruselPrincipal" data-bs-slide-to="0" className="active" aria-current="true" aria-label="Slide 1"></button>
-                        <button type="button" data-bs-target="#carruselPrincipal" data-bs-slide-to="1" aria-label="Slide 2"></button>
-                        <button type="button" data-bs-target="#carruselPrincipal" data-bs-slide-to="2" aria-label="Slide 3"></button>
+                        <button type="button" data-bs-target="#carruselPrincipal" data-bs-slide-to="0" className="active" aria-current="true" aria-label="Imagen 1"></button>
+                        <button type="button" data-bs-target="#carruselPrincipal" data-bs-slide-to="1" aria-label="Imagen 2"></button>
+                        <button type="button" data-bs-target="#carruselPrincipal" data-bs-slide-to="2" aria-label="Imagen 3"></button>
                     </div>
 
                     <div className="carousel-inner">
 
                         <div className="carousel-item active">
-                            <img src="/img/carrusel/carrusel1.jpg" className="d-block w-100" alt="Imagen no Disponible" />
+                            <img src="/img/carrusel/carrusel1.jpg" className="d-block w-100" alt="Envío gratuito por compras sobre $300.000 en la Región Metropolitana" />
                         </div>
 
                         <div className="carousel-item">
-                            <img src="/img/carrusel/carrusel2.jpg" className="d-block w-100" alt="Imagen no Disponible" />
+                            <img src="/img/carrusel/carrusel2.jpg" className="d-block w-100" alt="Si eres mayorista o empresa, consulta por precios especiales" />
                         </div>
 
                         <div className="carousel-item">
-                            <img src="/img/carrusel/carrusel3.jpg" className="d-block w-100" alt="Imagen no Disponible" />
+                            <img src="/img/carrusel/carrusel3.jpg" className="d-block w-100" alt="Atención personalizada, productos con garantía de 1 año, despachos a todo Chile y distintos métodos de pago" />
                         </div>
 
                     </div>
 
                     <button className="carousel-control-prev" type="button" data-bs-target="#carruselPrincipal" data-bs-slide="prev">
                         <span className="carousel-control-prev-icon" aria-hidden="true"></span>
-                        <span className="visually-hidden">Previous</span>
+                        <span className="visually-hidden">Anterior</span>
                     </button>
 
                     <button className="carousel-control-next" type="button" data-bs-target="#carruselPrincipal" data-bs-slide="next">
                         <span className="carousel-control-next-icon" aria-hidden="true"></span>
-                        <span className="visually-hidden">Next</span>
+                        <span className="visually-hidden">Siguiente</span>
                     </button>
 
                 </div>
 
-            </div>
+            </section>
 
             {/* PRODUCTOS DESTACADOS */}
             <section className="container my-5">
@@ -69,7 +73,7 @@ function Inicio() {
             </section>
 
             {/* TARJETAS DE CATEGORÍAS */}
-            <div className="container mb-5">
+            <section className="container mb-5">
 
                 <div className="text-center mb-5">
                     <h2>Explora Nuestras Categorías</h2>
@@ -134,9 +138,9 @@ function Inicio() {
                     />
 
                 </div>
-            </div>
+            </section>
 
-        </div>
+        </>
     )
 }
 

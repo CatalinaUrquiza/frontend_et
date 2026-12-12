@@ -1,13 +1,19 @@
 import { Link } from 'react-router-dom'
 
-function BotonVolver(){
+interface BotonVolverProps {
+    ruta?: string;
+    texto?: string;
+}
+
+// Sin props vuelve al catálogo
+function BotonVolver({ ruta = "/productos", texto = "Volver a Productos" }: BotonVolverProps){
 
     return (
         <Link
-            to = "/productos"
+            to = {ruta}
             className = "btn btn-primary"
         >
-            Volver a Productos
+            {texto}
         </Link>
     )
 }

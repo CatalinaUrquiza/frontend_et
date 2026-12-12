@@ -55,6 +55,26 @@ export interface Filtros {
     soloOfertas: boolean;
 }
 
+// Noticia del blog
+export interface Noticia {
+    id: number;
+    titulo: string;
+    resumen: string;
+    imagen: string;
+    textoImagen: string;       // describe la imagen para lectores de pantalla
+    tituloDetalle: string;
+    parrafos: string[];
+}
+
+// Integrante del equipo que hizo el sitio
+export interface Desarrollador {
+    nombre: string;
+    rol?: string;
+    descripcion?: string;
+    foto?: string;
+    github?: string;
+}
+
 // Tipos de los datos del panel de administración
 
 export interface Usuario {

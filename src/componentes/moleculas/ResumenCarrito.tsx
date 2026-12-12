@@ -10,7 +10,7 @@ function ResumenCarrito({ total, alPagar, alLimpiar }: ResumenProps) {
         <div className="p-4 bg-white rounded shadow-sm border border-secondary borde-grueso">
 
             <div className="d-flex justify-content-between align-items-center mb-4">
-                <h5 className="fw-bold text-uppercase m-0">TOTAL:</h5>
+                <h2 className="h5 fw-bold text-uppercase m-0">TOTAL:</h2>
                 <span className="fw-bold fs-3 text-success">
                     ${total.toLocaleString('es-CL')}
                 </span>

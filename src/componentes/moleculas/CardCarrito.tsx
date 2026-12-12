@@ -13,7 +13,7 @@ interface CardCarritoProps {
 function CardCarrito({ id, nombre, precio, precioOriginal, cantidad, imagen, alSumar, alRestar, alEliminar }: CardCarritoProps) {
 
     return (
-        <div className="card shadow-sm border border-secondary">
+        <article className="card shadow-sm border border-secondary">
             <div className="row g-0 align-items-center p-3">
 
                 {/* Imagen a la izquierda */}
@@ -31,7 +31,7 @@ function CardCarrito({ id, nombre, precio, precioOriginal, cantidad, imagen, alS
                         <div className="d-flex justify-content-between align-items-start flex-wrap">
 
                             <div className="mb-2 mb-md-0 col-12 col-md-7">
-                                <h5 className="card-title fw-bold m-0 fs-6">{nombre}</h5>
+                                <h2 className="card-title titulo-seccion fw-bold m-0 fs-6">{nombre}</h2>
                                 <small className="text-muted">Cod: {id}</small>
                             </div>
 
@@ -77,7 +77,7 @@ function CardCarrito({ id, nombre, precio, precioOriginal, cantidad, imagen, alS
                 </div>
 
             </div>
-        </div>
+        </article>
     )
 }
 

@@ -4,12 +4,12 @@ import FormularioRegistro from "../componentes/organismos/FormularioRegistro";
 function Registro() {
 
     return (
-        <div className="container my-5">
+        <section className="container my-5">
             <div className="row justify-content-center">
                 <div className="col-12 col-md-10 col-lg-7">
                     <div className="card shadow-sm p-4">
 
-                        <h2 className="mb-4">Crear cuenta</h2>
+                        <h1 className="mb-4">Crear cuenta</h1>
 
                         <FormularioRegistro />
 
@@ -20,7 +20,7 @@ function Registro() {
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
     );
 }
 

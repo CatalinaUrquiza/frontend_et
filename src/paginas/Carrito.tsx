@@ -35,17 +35,17 @@ function Carrito() {
     return (
         <div className="container my-5">
 
-            <h2>Mi carrito de compras</h2>
+            <h1>Mi carrito de compras</h1>
 
-            <div className="row g-5">
+            <div className="row gy-5 gx-4 gx-lg-5">
 
                 {/* COLUMNA IZQUIERDA: LISTA DE PRODUCTOS */}
-                <div className="col-lg-8">
+                <section className="col-lg-8" aria-label="Productos del carrito">
                     <div className="d-flex flex-column gap-3">
 
                         {carrito.length === 0 && (
                             <div className="text-center py-5 bg-white rounded shadow-sm border">
-                                <h4 className="text-muted fw-bold">Tu carrito está vacío</h4>
+                                <h2 className="h4 titulo-seccion text-center text-muted fw-bold">Tu carrito está vacío</h2>
                                 <p className="text-muted mb-4">¡Explora nuestro catálogo y añade lo que necesites para tus proyectos!</p>
                                 <Link to="/productos" className="btn btn-dark fw-bold">Ir al Catálogo</Link>
                             </div>
@@ -67,12 +67,12 @@ function Carrito() {
                         ))}
 
                     </div>
-                </div>
+                </section>
 
                 {/* COLUMNA DERECHA: RESUMEN Y PAGO */}
-                <div className="col-lg-4">
+                <aside className="col-lg-4" aria-label="Resumen de la compra">
                     <ResumenCarrito total={total} alPagar={comprar} alLimpiar={limpiar} />
-                </div>
+                </aside>
 
             </div>
         </div>

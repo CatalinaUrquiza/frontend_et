@@ -89,9 +89,10 @@ function Navbar() {
 
                         {/* NavLink agrega solo la clase "active" a la página actual */}
                         <ul className="navbar-nav ms-auto">
+                            {/* "end" solo en Inicio: así Blogs sigue marcado dentro de /blogs/1 */}
                             {enlaces.map(e => (
                                 <li className="nav-item" key={e.ruta}>
-                                    <NavLink className="nav-link" to={e.ruta} end onClick={cerrarMenu}>
+                                    <NavLink className="nav-link" to={e.ruta} end={e.ruta === '/'} onClick={cerrarMenu}>
                                         {e.texto}
                                     </NavLink>
                                 </li>

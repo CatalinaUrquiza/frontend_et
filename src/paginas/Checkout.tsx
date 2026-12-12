@@ -26,18 +26,18 @@ function Checkout() {
     // No tiene sentido comprar con el carrito vacío
     if (carrito.length === 0) {
         return (
-            <div className="container my-5 text-center">
-                <h4 className="text-muted fw-bold">Tu carrito está vacío</h4>
+            <section className="container my-5 text-center">
+                <h1 className="h4 titulo-seccion text-center text-muted fw-bold">Tu carrito está vacío</h1>
                 <p className="text-muted mb-4">Añade productos antes de continuar con la compra.</p>
                 <Link to="/productos" className="btn btn-dark fw-bold">Ir al Catálogo</Link>
-            </div>
+            </section>
         )
     }
 
     return (
-        <div className="container my-5">
+        <section className="container my-5">
 
-            <h2>Finalizar compra</h2>
+            <h1>Finalizar compra</h1>
 
             <div className="row justify-content-center">
                 <div className="col-lg-9">
@@ -46,7 +46,7 @@ function Checkout() {
 
                         <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                             <div>
-                                <h4 className="fw-bold mb-0">Carrito de compra</h4>
+                                <h2 className="h4 titulo-seccion fw-bold mb-0">Carrito de compra</h2>
                                 <small className="text-muted">Completa la siguiente información</small>
                             </div>
                             <span className="badge bg-primary fs-6 p-3">
@@ -81,7 +81,7 @@ function Checkout() {
                         </div>
 
                         {/* DATOS DEL CLIENTE */}
-                        <h5 className="fw-bold">Información del cliente</h5>
+                        <h2 className="h5 titulo-seccion fw-bold">Información del cliente</h2>
                         <small className="text-muted d-block mb-3">
                             Si iniciaste sesión, tus datos se completan automáticamente.
                         </small>
@@ -114,7 +114,7 @@ function Checkout() {
                         </div>
 
                         {/* DIRECCIÓN DE ENTREGA */}
-                        <h5 className="fw-bold mt-2">Dirección de entrega de los productos</h5>
+                        <h2 className="h5 titulo-seccion fw-bold mt-2">Dirección de entrega de los productos</h2>
                         <small className="text-muted d-block mb-3">Ingrese la dirección de forma detallada</small>
 
                         <div className="row">
@@ -161,7 +161,7 @@ function Checkout() {
                 </div>
             </div>
 
-        </div>
+        </section>
     )
 }
 

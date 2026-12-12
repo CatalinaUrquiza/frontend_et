@@ -10,7 +10,9 @@ function Ofertas() {
     return (
         <section className="container mt-4">
 
-            <h2>Ofertas</h2>
+            <h1>Ofertas</h1>
+
+            <h2 className="visually-hidden">Productos en oferta</h2>
 
             <ListaProductos productos={enOferta} />
 
