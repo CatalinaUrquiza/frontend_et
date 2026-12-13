@@ -15,8 +15,8 @@ function AdminLayout() {
             <main className="admin-main">
 
                 <div className="admin-topbar">
-                    <span className="text-muted">{usuario.rol === 'Vendedor' ? 'Panel de ventas' : 'Panel de administración'}</span>
-                    <span className="fw-semibold">{usuario.nombre || usuario.correo}</span>
+                    <span className="text-muted">{usuario?.rol === 'Vendedor' ? 'Panel de ventas' : 'Panel de administración'}</span>
+                    <span className="fw-semibold">{usuario?.nombre || usuario?.correo}</span>
                 </div>
 
                 {/* Aquí se muestra la página elegida en la barra lateral */}

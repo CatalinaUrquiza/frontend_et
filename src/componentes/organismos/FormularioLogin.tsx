@@ -3,9 +3,9 @@ import { useLocation, useNavigate } from "react-router-dom";
 import CampoFormulario from "../moleculas/CampoFormulario";
 import Alerta from "../atomos/Alerta";
 import useFormulario from "../../hooks/useFormulario";
-import { obtenerUsuarios } from "../../datos/usuarios";
 import { iniciarSesion, rutaInicio } from "../../utils/sesion";
 import { validarLogin, sugerirCorreos } from "../../utils/validaciones";
+import { autenticarUsuario, ErrorApi } from "../../utils/api";
 
 function FormularioLogin(){
 
@@ -20,24 +20,25 @@ function FormularioLogin(){
     );
 
     const [errorIngreso, setErrorIngreso] = useState("");
+    const [ingresando, setIngresando] = useState(false);
 
-    const ingresar = () => {
+    const ingresar = async () => {
+        setErrorIngreso("");
+        setIngresando(true);
 
-        // Busca al usuario en la base de datos (prueba + registrados)
-        const usuario = obtenerUsuarios().find(
-            u => u.correo === valores.correo.trim() && u.clave === valores.clave
-        );
-
-        if (!usuario) {
-            setErrorIngreso("Correo o contraseña incorrectos");
-            return;
+        try {
+            const respuesta = await autenticarUsuario(valores.correo.trim(), valores.clave);
+            const usuario = iniciarSesion(respuesta);
+            navigate(rutaInicio(usuario.rol));
+        } catch (error) {
+            if (error instanceof ErrorApi) {
+                setErrorIngreso(error.message);
+            } else {
+                setErrorIngreso("No se pudo iniciar sesión. Verifica que el servicio esté disponible.");
+            }
+        } finally {
+            setIngresando(false);
         }
-
-        // Guarda quién inició sesión
-        iniciarSesion(usuario);
-
-        // Administrador y vendedor van a su panel; el cliente, a la tienda
-        navigate(rutaInicio(usuario.rol));
     };
 
     return(
@@ -62,8 +63,8 @@ function FormularioLogin(){
                 {...campo("clave")}
             />
 
-            <button type="submit" className="btn btn-primary">
-                Ingresar
+            <button type="submit" className="btn btn-primary" disabled={ingresando}>
+                {ingresando ? "Ingresando..." : "Ingresar"}
             </button>
 
         </form>
