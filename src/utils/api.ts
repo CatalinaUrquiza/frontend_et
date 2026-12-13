@@ -1,5 +1,6 @@
 import { cerrarSesion, iniciarSesion, obtenerSesion } from "./sesion";
 import type { RespuestaAutenticacion } from "./sesion";
+import type { Categoria, Producto } from "./tipos";
 
 interface PeticionMensajeContacto {
     nombre: string;
@@ -72,6 +73,7 @@ async function enviarPeticion(
 }
 
 const API_AUTH = import.meta.env.VITE_API_AUTH || "http://localhost:8081";
+const API_CATALOGO = import.meta.env.VITE_API_CATALOG || "http://localhost:8082";
 const API_CONTACTO = import.meta.env.VITE_API_CONTACT || "http://localhost:8084";
 
 async function renovarSesion(): Promise<void> {
@@ -127,6 +129,14 @@ export function autenticarUsuario(correo: string, clave: string): Promise<Respue
         },
         false
     );
+}
+
+export function obtenerProductosApi(): Promise<Producto[]> {
+    return solicitarApi<Producto[]>(`${API_CATALOGO}/api/v1/productos`);
+}
+
+export function obtenerCategoriasApi(): Promise<Categoria[]> {
+    return solicitarApi<Categoria[]>(`${API_CATALOGO}/api/v1/categorias`);
 }
 
 export function enviarMensajeContacto(mensaje: PeticionMensajeContacto): Promise<void> {

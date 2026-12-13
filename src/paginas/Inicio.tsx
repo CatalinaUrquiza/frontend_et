@@ -1,12 +1,16 @@
 import { Link } from 'react-router-dom'
 import CardCategoria from '../componentes/moleculas/CardCategoria'
 import ListaProductos from '../componentes/organismos/ListaProductos'
-import { obtenerProductos } from '../datos/productos'
+import Alerta from '../componentes/atomos/Alerta'
+import { obtenerProductosApi } from '../utils/api'
 import { elegirDestacados } from '../utils/catalogo'
+import useApiData from '../hooks/useApiData'
+import type { Producto } from '../utils/tipos'
 
 function Inicio() {
 
-    const destacados = elegirDestacados(obtenerProductos())
+    const { datos: productos, cargando, error } = useApiData<Producto[]>(obtenerProductosApi, [])
+    const destacados = elegirDestacados(productos)
 
     return (
         <>
@@ -64,7 +68,9 @@ function Inicio() {
                     <p className="text-muted">Nuestras ofertas y lo mejor de cada categoría</p>
                 </div>
 
-                <ListaProductos productos={destacados} />
+                {cargando && <p role="status">Cargando productos...</p>}
+                <Alerta tipo="danger" mensaje={error} />
+                {!cargando && !error && <ListaProductos productos={destacados} />}
 
                 <div className="text-center mt-4">
                     <Link to="/productos" className="btn btn-outline-dark">Ver todos los productos</Link>

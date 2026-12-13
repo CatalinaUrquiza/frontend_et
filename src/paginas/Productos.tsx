@@ -2,15 +2,20 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import FiltrosProductos from '../componentes/organismos/FiltrosProductos'
 import ListaProductos from '../componentes/organismos/ListaProductos'
-import { obtenerProductos } from '../datos/productos'
-import { obtenerCategorias } from '../datos/categorias'
+import Alerta from '../componentes/atomos/Alerta'
+import { obtenerCategoriasApi, obtenerProductosApi } from '../utils/api'
 import { filtrarProductos, obtenerMarcas } from '../utils/catalogo'
+import useApiData from '../hooks/useApiData'
 import type { Categoria, Filtros, Producto } from '../utils/tipos'
 
 function Productos() {
 
-    const productos: Producto[] = obtenerProductos()
-    const categorias: Categoria[] = obtenerCategorias()
+    const productosApi = useApiData<Producto[]>(obtenerProductosApi, [])
+    const categoriasApi = useApiData<Categoria[]>(obtenerCategoriasApi, [])
+    const productos = productosApi.datos
+    const categorias = categoriasApi.datos
+    const cargando = productosApi.cargando || categoriasApi.cargando
+    const error = productosApi.error || categoriasApi.error
 
     const [busqueda, setBusqueda] = useState("")
 
@@ -53,28 +58,34 @@ function Productos() {
 
             <h1>{titulo}</h1>
 
-            <FiltrosProductos
-                filtros={filtros}
-                categorias={categorias}
-                marcas={marcas}
-                alBuscar={setBusqueda}
-                alFiltrar={filtrar}
-                alLimpiar={limpiar}
-            />
+            <Alerta tipo="danger" mensaje={error} />
+            {cargando && <p role="status">Cargando catálogo...</p>}
+            {!cargando && !error && (
+                <FiltrosProductos
+                    filtros={filtros}
+                    categorias={categorias}
+                    marcas={marcas}
+                    alBuscar={setBusqueda}
+                    alFiltrar={filtrar}
+                    alLimpiar={limpiar}
+                />
+            )}
 
             <h2 className="visually-hidden">Resultados</h2>
 
-            <p className="text-muted" role="status">
-                {lista.length === 1 ? "1 producto" : `${lista.length} productos`}
-            </p>
+            {!cargando && !error && (
+                <p className="text-muted" role="status">
+                    {lista.length === 1 ? "1 producto" : `${lista.length} productos`}
+                </p>
+            )}
 
-            {lista.length === 0 && (
+            {!cargando && !error && lista.length === 0 && (
                 <p className="text-center py-5">
                     No encontramos productos con esos filtros. Prueba con otra palabra o límpialos.
                 </p>
             )}
 
-            <ListaProductos productos={lista} />
+            {!cargando && !error && <ListaProductos productos={lista} />}
 
         </section>
     )

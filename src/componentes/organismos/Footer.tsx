@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
-import { obtenerCategorias } from '../../datos/categorias'
+import Alerta from '../atomos/Alerta'
+import { obtenerCategoriasApi } from '../../utils/api'
+import useApiData from '../../hooks/useApiData'
 import type { Categoria } from '../../utils/tipos'
 
 const enlaces = [
@@ -12,7 +14,7 @@ const enlaces = [
 
 function Footer() {
 
-    const categorias: Categoria[] = obtenerCategorias()
+    const { datos: categorias, error } = useApiData<Categoria[]>(obtenerCategoriasApi, [])
 
     return (
         <footer className="footer bg-dark text-white mt-5 pt-5 pb-3 d-print-none">
@@ -45,6 +47,7 @@ function Footer() {
                     {/* Categorías: salen de los datos, así se actualizan con el panel admin */}
                     <nav className="col-6 col-lg-5" aria-label="Categorías de productos">
                         <p className="fw-bold mb-2">Categorías</p>
+                        <Alerta tipo="danger" mensaje={error} />
                         <ul className="list-unstyled mb-0 footer-categorias">
                             {categorias.map(c => (
                                 <li key={c.id}><Link to={`/productos?cat=${c.id}`}>{c.nombre}</Link></li>
