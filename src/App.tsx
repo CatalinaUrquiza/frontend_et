@@ -166,7 +166,12 @@ function App() {
 
   // El panel de administración tiene su propio menú y su propio <main>
   if (pathname === '/admin' || pathname.startsWith('/admin/')) {
-    return rutas
+    return (
+      <>
+        {rutas}
+        <Avisos />
+      </>
+    )
   }
 
   // La tienda: menú arriba, contenido al centro y footer siempre al final

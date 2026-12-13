@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { obtenerCategorias, eliminarCategoria } from '../../datos/categorias'
 import { obtenerProductos } from '../../datos/productos'
+import { mostrarAviso } from '../../utils/avisos'
 import type { Categoria } from '../../utils/tipos'
 
 function AdminCategorias() {
@@ -14,7 +15,7 @@ function AdminCategorias() {
 
     const eliminar = (categoria: Categoria) => {
         if (contar(categoria.id) > 0) {
-            alert("No se puede eliminar: hay productos en esta categoría")
+            mostrarAviso("No se puede eliminar: hay productos en esta categoría", false)
             return
         }
         if (confirm(`¿Eliminar la categoría ${categoria.nombre}?`)) {

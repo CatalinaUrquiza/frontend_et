@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { obtenerUsuarios, eliminarUsuario, esDePrueba } from '../../datos/usuarios'
+import { mostrarAviso } from '../../utils/avisos'
 import type { Usuario } from '../../utils/tipos'
 
 function AdminUsuarios() {
@@ -13,7 +14,7 @@ function AdminUsuarios() {
 
     const eliminar = (usuario: Usuario) => {
         if (activo && usuario.correo === activo.correo) {
-            alert("No puedes eliminar tu propia cuenta")
+            mostrarAviso("No puedes eliminar tu propia cuenta", false)
             return
         }
         if (confirm(`¿Eliminar al usuario ${usuario.correo}?`)) {

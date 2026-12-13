@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import CardCarrito from '../componentes/moleculas/CardCarrito'
 import ResumenCarrito from '../componentes/moleculas/ResumenCarrito'
 import { obtenerCarrito, cambiarCantidad, quitarProducto, vaciarCarrito, calcularResumen, suscribirCarrito } from '../utils/carrito'
+import { mostrarAviso } from '../utils/avisos'
 import type { ItemCarrito } from '../utils/tipos'
 
 function Carrito() {
@@ -31,7 +32,7 @@ function Carrito() {
     // Lleva a la pantalla de compra
     const comprar = () => {
         if (carrito.length === 0) {
-            alert("No tienes productos en el carrito para pagar.")
+            mostrarAviso("No tienes productos en el carrito para pagar.", false)
             return
         }
         navigate("/checkout")

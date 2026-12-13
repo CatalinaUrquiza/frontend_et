@@ -13,7 +13,7 @@ function ResumenCarrito({ resumen, alPagar, alLimpiar }: ResumenProps) {
     const { subtotal, descuento, cupon, motivo, total } = resumen
 
     return (
-        <div className="p-4 bg-white rounded shadow-sm border border-secondary borde-grueso">
+        <div className="p-4 bg-white rounded shadow-sm border border-secondary">
 
             <DetalleDescuento subtotal={subtotal} descuento={descuento} cupon={cupon} />
 
@@ -27,11 +27,11 @@ function ResumenCarrito({ resumen, alPagar, alLimpiar }: ResumenProps) {
             {/* CUPÓN */}
             <CuponDescuento cupon={cupon} motivo={motivo} />
 
-            <hr className="border-secondary mb-4 borde-grueso" />
+            <hr className="border-secondary mb-4" />
 
             {/* BOTÓN DE PAGO */}
             <button
-                className="btn btn-success w-100 text-uppercase fw-bold p-3 btn-pagar-verde"
+                className="btn btn-success w-100 text-uppercase fw-bold p-3"
                 onClick={alPagar}
             >
                 Comprar ahora

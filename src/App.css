@@ -300,6 +300,15 @@ h2 {
     object-fit: contain;
 }
 
+.img-carrito-miniatura {
+    max-height: 120px;
+    object-fit: contain;
+}
+
+.ancho-cantidad {
+    width: 130px;
+}
+
 .opcion-entrega {
     cursor: pointer;
 }
@@ -329,6 +338,22 @@ h2 {
     flex-shrink: 1;
     min-width: 0;
     max-width: 55%;
+}
+
+/* En celulares el nombre es más chico, para que quepan el total del carrito y el menú */
+@media (max-width: 575.98px) {
+    .navbar .navbar-brand {
+        max-width: 42%;
+        margin-right: 0.5rem;
+    }
+
+    .navbar-nombre {
+        font-size: 0.9rem;
+    }
+
+    .img-logo-barra {
+        height: 32px;
+    }
 }
 
 .navbar .nav-link.active {

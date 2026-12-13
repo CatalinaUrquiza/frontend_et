@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import CardEstadistica from '../../componentes/moleculas/CardEstadistica'
 import { obtenerProductos } from '../../datos/productos'
 import { obtenerUsuarios } from '../../datos/usuarios'
 import { obtenerOrdenes } from '../../datos/ordenes'
@@ -37,44 +38,29 @@ function AdminDashboard() {
             {/* Tarjetas de métricas */}
             <div className="row row-cols-1 row-cols-md-3 g-4 mb-4">
 
-                <div className="col">
-                    <div className="dash-stat dash-stat-azul">
-                        <div className="dash-stat-top">
-                            <i className="bi bi-cart3 dash-stat-icono"></i>
-                            <div>
-                                <p className="dash-stat-titulo">Compras</p>
-                                <p className="dash-stat-valor">{ordenes.length}</p>
-                            </div>
-                        </div>
-                        <p className="dash-stat-pie">Total vendido: ${totalVendido.toLocaleString('es-CL')}</p>
-                    </div>
-                </div>
+                <CardEstadistica
+                    titulo="Compras"
+                    valor={ordenes.length}
+                    detalle={`Total vendido: $${totalVendido.toLocaleString('es-CL')}`}
+                    icono="bi-cart3"
+                    color="azul"
+                />
 
-                <div className="col">
-                    <div className="dash-stat dash-stat-verde">
-                        <div className="dash-stat-top">
-                            <i className="bi bi-box-seam dash-stat-icono"></i>
-                            <div>
-                                <p className="dash-stat-titulo">Productos</p>
-                                <p className="dash-stat-valor">{productos.length}</p>
-                            </div>
-                        </div>
-                        <p className="dash-stat-pie">{criticos.length} con stock crítico</p>
-                    </div>
-                </div>
+                <CardEstadistica
+                    titulo="Productos"
+                    valor={productos.length}
+                    detalle={`${criticos.length} con stock crítico`}
+                    icono="bi-box-seam"
+                    color="verde"
+                />
 
-                <div className="col">
-                    <div className="dash-stat dash-stat-amarillo">
-                        <div className="dash-stat-top">
-                            <i className="bi bi-people-fill dash-stat-icono"></i>
-                            <div>
-                                <p className="dash-stat-titulo">Usuarios</p>
-                                <p className="dash-stat-valor">{usuarios.length}</p>
-                            </div>
-                        </div>
-                        <p className="dash-stat-pie">Cuentas registradas</p>
-                    </div>
-                </div>
+                <CardEstadistica
+                    titulo="Usuarios"
+                    valor={usuarios.length}
+                    detalle="Cuentas registradas"
+                    icono="bi-people-fill"
+                    color="amarillo"
+                />
 
             </div>
 

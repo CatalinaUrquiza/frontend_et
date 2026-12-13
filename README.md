@@ -1,75 +1,88 @@
-# React + TypeScript + Vite
+# Ferretería Los Maestros
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Tienda online de una ferretería familiar de La Serena, con catálogo, carrito de compras y panel de administración.
 
-Currently, two official plugins are available:
+Proyecto de la asignatura **DSY1104 Desarrollo Fullstack II**, Duoc UC.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Integrante | Rol |
+|---|---|
+| Catalina Urquiza Olivero | Desarrolladora Frontend |
+| Felipe Rosales Llantén | Desarrollador Backend |
 
-## React Compiler
+## Cómo ejecutarlo
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Se necesita [Node.js](https://nodejs.org) 22.13 o superior.
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+git clone https://github.com/CatalinaUrquiza/frontend_et.git
+cd frontend_et
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Después, abrir http://localhost:5173 en el navegador.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Inicia el servidor de desarrollo |
+| `npm run build` | Revisa los tipos y genera la versión final en `dist/` |
+| `npm run preview` | Muestra la versión generada con `build` |
+| `npm run lint` | Revisa el código con ESLint |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Cuentas de prueba
 
+| Rol | Correo | Contraseña | Acceso |
+|---|---|---|---|
+| Administrador | `admin@admin.com` | `admin` | Tienda y panel completo |
+| Vendedor | `vendedor@duoc.cl` | `1234` | Tienda; en el panel, productos y órdenes (solo lectura) |
+| Cliente | `cliente@gmail.com` | `1234` | Tienda |
+
+## Funcionalidades
+
+**Tienda**
+
+- Catálogo de 85 productos con buscador, filtros por categoría, marca y ofertas, y orden por precio o nombre.
+- Detalle de producto con productos relacionados.
+- Carrito que respeta el stock disponible y se conserva al cerrar el navegador.
+- Cupón `MAESTRO10`: 10% de descuento, no acumulable con productos en oferta.
+- Compra con despacho a domicilio o retiro en tienda.
+- Registro, inicio de sesión y contacto, con validación en tiempo real.
+- Blog con una página por noticia.
+
+**Panel de administración**
+
+- Gestión de productos, categorías, usuarios y estado de las órdenes.
+- Boletas imprimibles, reportes de ventas y aviso de stock crítico.
+
+El diseño se adapta a celulares, tablets y computadores.
+
+## Tecnologías
+
+- React 19 y TypeScript
+- Vite
+- React Router
+- Bootstrap 5 y Bootstrap Icons
+
+## Estructura
+
+Los componentes siguen **Atomic Design**: los más simples se combinan para formar los más complejos.
+
+```text
+src/
+├── componentes/
+│   ├── atomos/       Piezas básicas: botones, campos, mensajes
+│   ├── moleculas/    Grupos de átomos: tarjetas, campos con etiqueta
+│   └── organismos/   Secciones completas: menú, formularios, listas
+├── paginas/          Una por ruta; las del panel están en admin/
+├── datos/            Datos iniciales y funciones para leerlos y guardarlos
+├── hooks/            useFormulario, compartido por los formularios
+└── utils/            Carrito, catálogo, sesión, validaciones y tipos
 ```
+
+Las rutas se definen en `src/App.tsx`.
+
+## Estado actual
+
+- Los datos se guardan en el `localStorage` del navegador. Para volver a los datos iniciales, hay que borrar los datos del sitio en el navegador.
+- El control de acceso por rol funciona solo en el navegador.
+- El pago es simulado: en el checkout se elige si se aprueba o se rechaza.
