@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import BotonVolver from '../componentes/atomos/BotonVolver'
+import VideoYoutube from '../componentes/moleculas/VideoYoutube'
 import NoEncontrada from './NoEncontrada'
 import { buscarBlog, obtenerBlogs } from '../datos/blogs'
 import type { Noticia } from '../utils/tipos'
@@ -41,6 +42,19 @@ function DetalleBlog() {
 
                         {noticia.parrafos.map(parrafo => <p key={parrafo}>{parrafo}</p>)}
 
+                        {noticia.pasos && (
+                            <>
+                                <h2 className="h4 titulo-seccion fw-bold mt-4 mb-3">Paso a paso</h2>
+                                <ol>
+                                    {noticia.pasos.map(paso => <li key={paso} className="mb-2">{paso}</li>)}
+                                </ol>
+                            </>
+                        )}
+
+                        {noticia.video && (
+                            <VideoYoutube enlace={noticia.video.enlace} titulo={noticia.video.titulo} />
+                        )}
+
                     </article>
 
                     <div className="mt-4">
@@ -51,7 +65,7 @@ function DetalleBlog() {
 
                         <h2>Otras noticias</h2>
 
-                        <div className="row row-cols-1 row-cols-md-2 g-4">
+                        <div className="row row-cols-1 row-cols-md-3 g-4">
                             {otras.map(n => (
                                 <div className="col" key={n.id}>
                                     <article className="card h-100 position-relative">

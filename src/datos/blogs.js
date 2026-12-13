@@ -1,5 +1,6 @@
 // Noticias del blog. Cada una tiene su propia página en /blogs/:id
 // El texto va separado en párrafos para que sea más fácil de leer.
+// Opcionales: pasos (lista numerada) y video (de YouTube).
 const blogs = [
     {
         id: 1,
@@ -36,6 +37,32 @@ const blogs = [
             "En Ferretería Los Maestros nos tomamos muy en serio nuestro nombre y nuestra relación con los clientes. Hace unos años, notamos que los contratistas que llegaban apenas abríamos se quedaban conversando en el pasillo de gasfitería. Así que decidimos poner un pequeño termo con café de cortesía.",
             "Lo que empezó como un detalle para capear el frío matutino de La Serena, se convirtió en una tradición. Hoy, ese pequeño rincón es el \"centro de reuniones\" no oficial donde muchos maestros del barrio se conocen y terminan trabajando juntos en grandes proyectos."
         ]
+    },
+    {
+        id: 4,
+        titulo: "Consejo de maestro: Cómo preparar mezcla de cemento",
+        resumen: "Aprende a preparar una mezcla pareja y resistente para pegar ladrillos, paso a paso.",
+        imagen: "/img/img-categorias/materiales_construccion.jpg",
+        textoImagen: "Fierros, bloques de hormigón y tablas de madera en una obra",
+        tituloDetalle: "Una buena mezcla parte por las medidas",
+        parrafos: [
+            "Para pegar ladrillos, una proporción muy usada es 1 parte de cemento por 4 partes de arena. Mide siempre con el mismo balde, así todas las mezclas quedan iguales.",
+            "El agua es lo más delicado: si le pones de más, la mezcla pierde resistencia y se puede agrietar. Por eso se agrega de a poco.",
+            "Antes de empezar, ponte guantes, lentes y mascarilla, porque el cemento irrita la piel, los ojos y las vías respiratorias. Si es para una estructura, como un pilar o una losa, sigue las indicaciones de un profesional."
+        ],
+        pasos: [
+            "Mezcla en seco el cemento y la arena hasta que el color quede parejo.",
+            "Haz un hoyo al centro, como un volcán, y agrega un poco de agua.",
+            "Revuelve desde los bordes hacia el centro y suma agua de a poco.",
+            "Está lista cuando queda cremosa y se sostiene en la pala sin escurrir.",
+            "Úsala antes de que empiece a endurecer, y no le agregues más agua para ablandarla."
+        ],
+        video: {
+            // PEGA AQUÍ EL LINK DE YOUTUBE, entre las comillas.
+            // Mientras esté vacío, la noticia se muestra sin video.
+            enlace: "",
+            titulo: "Cómo preparar mezcla de cemento"
+        }
     }
 ]
 

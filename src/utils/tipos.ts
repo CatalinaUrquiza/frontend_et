@@ -64,6 +64,13 @@ export interface Noticia {
     textoImagen: string;       // describe la imagen para lectores de pantalla
     tituloDetalle: string;
     parrafos: string[];
+    pasos?: string[];          // lista numerada
+    video?: VideoNoticia;
+}
+
+export interface VideoNoticia {
+    enlace: string;            // link normal de YouTube (vacío = no se muestra)
+    titulo: string;            // describe el video para lectores de pantalla
 }
 
 // Integrante del equipo que hizo el sitio
