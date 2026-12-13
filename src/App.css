@@ -112,6 +112,15 @@ h2 {
     max-width: 900px;
 }
 
+/* Todas las imágenes usan la misma proporción, así el carrusel no cambia de alto al pasar.
+   "cover" recorta lo que sobra sin deformar la foto, y "object-position" elige qué parte
+   se ve (12% = casi desde arriba, para que no se corten la cara ni el texto). */
+.carrusel-contenedor .carousel-item img {
+    aspect-ratio: 2.3 / 1;
+    object-fit: cover;
+    object-position: center 12%;
+}
+
 /* ===== Detalle de producto ===== */
 .img-detalle-producto {
     max-width: 100%;

@@ -29,7 +29,7 @@ function Inicio() {
                     <div className="carousel-inner">
 
                         <div className="carousel-item active">
-                            <img src="/img/carrusel/carrusel1.jpg" className="d-block w-100" alt="Envío gratuito por compras sobre $300.000 en la Región Metropolitana" />
+                            <img src="/img/carrusel/carrusel1.jpg" className="d-block w-100" alt="Envío gratuito a todo Chile" />
                         </div>
 
                         <div className="carousel-item">
