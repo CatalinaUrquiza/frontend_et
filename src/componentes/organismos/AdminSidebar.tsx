@@ -5,7 +5,8 @@ import { cerrarSesion, obtenerSesion, rutaInicio } from '../../utils/sesion'
 const enlaces = [
     { texto: 'Dashboard', ruta: '/admin', icono: 'bi-speedometer2', exacto: true },
     { texto: 'Órdenes', ruta: '/admin/ordenes', icono: 'bi-cart3', vendedor: true },
-    { texto: 'Productos', ruta: '/admin/productos', icono: 'bi-box-seam', vendedor: true },
+    { texto: 'Productos', ruta: '/admin/productos', icono: 'bi-box-seam', vendedor: true, exacto: true },
+    { texto: 'Stock crítico', ruta: '/admin/productos/criticos', icono: 'bi-exclamation-triangle', vendedor: true },
     { texto: 'Categorías', ruta: '/admin/categorias', icono: 'bi-tags' },
     { texto: 'Usuarios', ruta: '/admin/usuarios', icono: 'bi-people' },
     { texto: 'Reportes', ruta: '/admin/reportes', icono: 'bi-bar-chart-line' },

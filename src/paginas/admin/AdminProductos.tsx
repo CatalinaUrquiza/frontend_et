@@ -5,17 +5,24 @@ import { precioFinal } from '../../utils/catalogo'
 import { esAdministrador } from '../../utils/sesion'
 import type { Producto } from '../../utils/tipos'
 
-function AdminProductos() {
+// soloCriticos lo entrega la ruta, no un botón: así el listado de productos
+// críticos tiene su propia dirección (/admin/productos/criticos) y se puede
+// compartir o recargar. Es la vista "LISTADO PRODUCTOS CRITICOS" del flujo
+// del panel. La tabla es la misma, por eso se reutiliza este componente en
+// vez de duplicarla.
+type Props = {
+    soloCriticos?: boolean
+}
+
+function AdminProductos({ soloCriticos = false }: Props) {
 
     const [productos, setProductos] = useState<Producto[]>(obtenerProductos())
-    const [soloCriticos, setSoloCriticos] = useState(false)
 
     // El vendedor ve la lista, pero no puede modificarla
     const puedeEditar = esAdministrador()
 
     const esCritico = (p: Producto) => p.stockCritico !== undefined && p.stock <= p.stockCritico
 
-    // Si está activado el filtro, solo muestra los de stock crítico
     const lista = soloCriticos
         ? productos.filter(esCritico)
         : productos
@@ -32,18 +39,26 @@ function AdminProductos() {
 
             <div className="d-flex justify-content-between align-items-center mb-4">
                 <div>
-                    <h1>Productos</h1>
-                    <p className="text-muted mb-0">{lista.length} productos</p>
+                    <h1>{soloCriticos ? "Productos con stock crítico" : "Productos"}</h1>
+                    <p className="text-muted mb-0">
+                        {soloCriticos
+                            ? `${lista.length} productos necesitan reposición`
+                            : `${lista.length} productos`}
+                    </p>
                 </div>
 
                 <div className="d-flex gap-2">
-                    <button
-                        className={soloCriticos ? "btn btn-danger" : "btn btn-outline-danger"}
-                        onClick={() => setSoloCriticos(!soloCriticos)}
-                    >
-                        Productos críticos
-                    </button>
-                    {puedeEditar && (
+                    {soloCriticos ? (
+                        <Link to="/admin/productos" className="btn btn-outline-dark">
+                            Ver todos los productos
+                        </Link>
+                    ) : (
+                        <Link to="/admin/productos/criticos" className="btn btn-outline-danger">
+                            Stock crítico
+                        </Link>
+                    )}
+
+                    {puedeEditar && !soloCriticos && (
                         <Link to="/admin/productos/nuevo" className="btn btn-dark">+ Nuevo producto</Link>
                     )}
                 </div>
@@ -97,6 +112,14 @@ function AdminProductos() {
                         </tbody>
                     </table>
                 </div>
+
+                {lista.length === 0 && (
+                    <p className="text-muted text-center py-4 mb-0">
+                        {soloCriticos
+                            ? "Ningún producto está en stock crítico."
+                            : "No hay productos registrados."}
+                    </p>
+                )}
             </div>
 
         </div>

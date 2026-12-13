@@ -83,7 +83,11 @@ function AdminDashboard() {
 
                     <div className="d-flex justify-content-between align-items-center mb-3">
                         <h2 className="h5 mb-0">Productos con stock crítico</h2>
-                        <Link to="/admin/productos" className="btn btn-sm btn-outline-dark">Ver productos</Link>
+                        {/* El dashboard solo muestra los 5 primeros; el listado completo
+                            vive en su propia vista */}
+                        <Link to="/admin/productos/criticos" className="btn btn-sm btn-outline-dark">
+                            Ver todos
+                        </Link>
                     </div>
 
                     {criticos.length === 0 && (

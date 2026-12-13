@@ -125,6 +125,7 @@ function App() {
 
           {/* Administrador y vendedor (el vendedor solo puede mirar) */}
           <Route path = "productos" element = {<AdminProductos />} />
+          <Route path = "productos/criticos" element = {<AdminProductos soloCriticos />} />
           <Route path = "productos/:id" element = {<AdminProductoDetalle />} />
           <Route path = "ordenes" element = {<AdminOrdenes />} />
           <Route path = "ordenes/:numero" element = {<AdminBoleta />} />
