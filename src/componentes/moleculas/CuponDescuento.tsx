@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import Input from '../atomos/Input'
 import MensajeCampo from '../atomos/MensajeCampo'
-import { aplicarCupon, quitarCupon } from '../../utils/carrito'
+import { revisarCuponApi } from '../../utils/api'
+import { aplicarCupon, obtenerCarrito, quitarCupon } from '../../utils/carrito'
 
 interface CuponProps {
     cupon: string;    // código aplicado (vacío si no hay)
@@ -13,6 +14,7 @@ function CuponDescuento({ cupon, motivo }: CuponProps) {
 
     const [codigo, setCodigo] = useState("")
     const [error, setError] = useState("")
+    const [aplicando, setAplicando] = useState(false)
 
     const escribir = (texto: string) => {
         setCodigo(texto)
@@ -20,11 +22,25 @@ function CuponDescuento({ cupon, motivo }: CuponProps) {
     }
 
     // Se usa un form para que también funcione con la tecla Enter
-    const aplicar = (e: React.SubmitEvent<HTMLFormElement>) => {
+    const aplicar = async (e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault()
-        const mensaje = aplicarCupon(codigo)
-        setError(mensaje)
-        if (mensaje === "") setCodigo("")
+        setAplicando(true)
+        setError("")
+
+        try {
+            const respuesta = await revisarCuponApi(codigo, obtenerCarrito())
+            const mensaje = respuesta.valido
+                ? aplicarCupon(respuesta.codigo, respuesta.porcentaje)
+                : respuesta.motivo
+            setError(mensaje)
+            if (mensaje === "") setCodigo("")
+        } catch (fallo) {
+            setError(fallo instanceof Error
+                ? fallo.message
+                : "No se pudo validar el cupón. Intenta nuevamente.")
+        } finally {
+            setAplicando(false)
+        }
     }
 
     if (cupon !== "") {
@@ -60,7 +76,9 @@ function CuponDescuento({ cupon, motivo }: CuponProps) {
                     autoCompletar="off"
                     descritoPor="cupon-mensaje"
                 />
-                <button className="btn btn-outline-secondary" type="submit">Aplicar</button>
+                <button className="btn btn-outline-secondary" type="submit" disabled={aplicando}>
+                    {aplicando ? "Validando..." : "Aplicar"}
+                </button>
             </div>
             <MensajeCampo id="cupon-mensaje" error={error} ayuda="No acumulable con productos en oferta." />
         </form>

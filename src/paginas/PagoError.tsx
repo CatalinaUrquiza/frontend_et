@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
+import Alerta from '../componentes/atomos/Alerta'
 import ResultadoPago from '../componentes/moleculas/ResultadoPago'
 import DetallePedido from '../componentes/organismos/DetallePedido'
-import { obtenerUltimoPedido, procesarPago } from '../utils/carrito'
+import { obtenerUltimoPedido } from '../utils/carrito'
+import { procesarCompra } from '../utils/compras'
 import { mostrarAviso } from '../utils/avisos'
 import type { Pedido } from '../utils/tipos'
 
@@ -14,6 +16,8 @@ function PagoError() {
 
     // Respuesta simulada del banco para el nuevo intento
     const [aprobado, setAprobado] = useState(true)
+    const [reintentando, setReintentando] = useState(false)
+    const [errorSolicitud, setErrorSolicitud] = useState("")
 
     // Esta pantalla solo se muestra después de un pago fallido
     if (!pedido || pedido.estado !== "error") {
@@ -21,14 +25,25 @@ function PagoError() {
     }
 
     // Vuelve a intentar el pago con los mismos datos
-    const reintentar = () => {
-        const nuevo: Pedido = procesarPago(pedido.cliente, aprobado)
+    const reintentar = async () => {
+        if (reintentando) return
+        setReintentando(true)
+        setErrorSolicitud("")
 
-        if (nuevo.estado === "exitoso") {
-            navigate("/pago-correcto")
-        } else {
-            setPedido(nuevo)
-            mostrarAviso(nuevo.motivo, false)
+        try {
+            const nuevo: Pedido = await procesarCompra(pedido.cliente, aprobado)
+            if (nuevo.estado === "exitoso") {
+                navigate("/pago-correcto")
+            } else {
+                setPedido(nuevo)
+                mostrarAviso(nuevo.motivo, false)
+            }
+        } catch (fallo) {
+            setErrorSolicitud(fallo instanceof Error
+                ? fallo.message
+                : "No se pudo reintentar la compra. Intenta nuevamente.")
+        } finally {
+            setReintentando(false)
         }
     }
 
@@ -41,17 +56,19 @@ function PagoError() {
 
                         <h1 className="h4 titulo-seccion fw-bold text-danger">
                             <i className="bi bi-x-circle me-2"></i>
-                            No se pudo realizar el pago. nro #{pedido.numero}
+                            No se pudo realizar el pago.
                         </h1>
                         <small className="text-muted d-block mb-3">
                             {pedido.motivo} Tu carrito sigue guardado.
                         </small>
 
+                        <Alerta tipo="danger" mensaje={errorSolicitud} />
+
                         <ResultadoPago aprobado={aprobado} alCambiar={setAprobado} />
 
                         <div className="text-center mb-2 d-print-none">
-                            <button className="btn btn-success btn-lg" onClick={reintentar}>
-                                VOLVER A REALIZAR EL PAGO
+                            <button className="btn btn-success btn-lg" onClick={reintentar} disabled={reintentando}>
+                                {reintentando ? "PROCESANDO..." : "VOLVER A REALIZAR EL PAGO"}
                             </button>
                             <div className="mt-2">
                                 <Link to="/carrito">Volver al carrito</Link>

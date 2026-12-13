@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import Alerta from '../componentes/atomos/Alerta'
 import CampoFormulario from '../componentes/moleculas/CampoFormulario'
 import CampoTexto from '../componentes/moleculas/CampoTexto'
 import CamposRegionComuna from '../componentes/moleculas/CamposRegionComuna'
@@ -7,7 +8,8 @@ import OpcionesEntrega from '../componentes/moleculas/OpcionesEntrega'
 import DetalleDescuento from '../componentes/moleculas/DetalleDescuento'
 import ResultadoPago from '../componentes/moleculas/ResultadoPago'
 import useFormulario from '../hooks/useFormulario'
-import { obtenerCarrito, calcularResumen, datosClienteInicial, validarCliente, procesarPago } from '../utils/carrito'
+import { obtenerCarrito, calcularResumen, datosClienteInicial, validarCliente } from '../utils/carrito'
+import { procesarCompra } from '../utils/compras'
 import type { ItemCarrito, DatosCliente } from '../utils/tipos'
 
 function Checkout() {
@@ -20,14 +22,28 @@ function Checkout() {
 
     // Respuesta simulada del banco
     const [aprobado, setAprobado] = useState(true)
+    const [procesando, setProcesando] = useState(false)
+    const [errorPago, setErrorPago] = useState("")
 
     // Si hay sesión iniciada, los datos del cliente vienen completos
     const { valores: cliente, campo, cambiar, enviar } = useFormulario<DatosCliente>(datosClienteInicial, validarCliente)
 
     // Simula el pago y muestra la pantalla según el resultado
-    const pagar = () => {
-        const pedido = procesarPago(cliente, aprobado)
-        navigate(pedido.estado === "exitoso" ? "/pago-correcto" : "/pago-error")
+    const pagar = async () => {
+        if (procesando) return
+        setProcesando(true)
+        setErrorPago("")
+
+        try {
+            const pedido = await procesarCompra(cliente, aprobado)
+            navigate(pedido.estado === "exitoso" ? "/pago-correcto" : "/pago-error")
+        } catch (fallo) {
+            setErrorPago(fallo instanceof Error
+                ? fallo.message
+                : "No se pudo procesar la compra. Intenta nuevamente.")
+        } finally {
+            setProcesando(false)
+        }
     }
 
     // No tiene sentido comprar con el carrito vacío
@@ -168,10 +184,12 @@ function Checkout() {
 
                         <ResultadoPago aprobado={aprobado} alCambiar={setAprobado} />
 
+                        <Alerta tipo="danger" mensaje={errorPago} />
+
                         <div className="d-flex justify-content-between flex-wrap gap-2">
                             <Link to="/carrito" className="btn btn-outline-secondary">Volver al carrito</Link>
-                            <button type="submit" className="btn btn-success fw-bold">
-                                Pagar ahora ${total.toLocaleString('es-CL')}
+                            <button type="submit" className="btn btn-success fw-bold" disabled={procesando}>
+                                {procesando ? "Procesando compra..." : `Pagar ahora $${total.toLocaleString('es-CL')}`}
                             </button>
                         </div>
 

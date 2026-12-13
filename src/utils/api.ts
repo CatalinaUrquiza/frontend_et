@@ -1,6 +1,6 @@
 import { cerrarSesion, iniciarSesion, obtenerSesion } from "./sesion";
 import type { RespuestaAutenticacion } from "./sesion";
-import type { Categoria, Producto } from "./tipos";
+import type { Categoria, DatosCliente, ItemCarrito, Producto } from "./tipos";
 
 interface PeticionMensajeContacto {
     nombre: string;
@@ -11,6 +11,56 @@ interface PeticionMensajeContacto {
 interface RespuestaErrorApi {
     status: number;
     errores: Record<string, string>;
+}
+
+interface ItemCompraApi {
+    id: string;
+    cantidad: number;
+}
+
+export interface PeticionCompraApi extends DatosCliente {
+    items: ItemCompraApi[];
+    cupon: string;
+    aprobado: boolean;
+}
+
+export interface RespuestaCuponApi {
+    valido: boolean;
+    codigo: string;
+    porcentaje: number;
+    motivo: string;
+    subtotal: number;
+    descuento: number;
+    total: number;
+}
+
+interface DetalleBoletaApi {
+    id: string;
+    nombre: string;
+    precio: number;
+    cantidad: number;
+}
+
+interface BoletaApi {
+    numero: number;
+    codigoOrden: string;
+    fecha: string;
+    correo: string;
+    nombre: string;
+    entrega: string;
+    direccion: string;
+    items: DetalleBoletaApi[];
+    subtotal: number;
+    descuento: number;
+    cupon: string;
+    total: number;
+    estado: string;
+}
+
+export interface RespuestaPagoApi {
+    exitoso: boolean;
+    motivo: string;
+    boleta: BoletaApi | null;
 }
 
 export class ErrorApi extends Error {
@@ -75,6 +125,7 @@ async function enviarPeticion(
 const API_AUTH = import.meta.env.VITE_API_AUTH || "http://localhost:8081";
 const API_CATALOGO = import.meta.env.VITE_API_CATALOG || "http://localhost:8082";
 const API_CONTACTO = import.meta.env.VITE_API_CONTACT || "http://localhost:8084";
+const API_ORDENES = import.meta.env.VITE_API_ORDER || "http://localhost:8083";
 
 async function renovarSesion(): Promise<void> {
     const sesion = obtenerSesion();
@@ -137,6 +188,23 @@ export function obtenerProductosApi(): Promise<Producto[]> {
 
 export function obtenerCategoriasApi(): Promise<Categoria[]> {
     return solicitarApi<Categoria[]>(`${API_CATALOGO}/api/v1/categorias`);
+}
+
+export function revisarCuponApi(codigo: string, items: ItemCarrito[]): Promise<RespuestaCuponApi> {
+    return solicitarApi<RespuestaCuponApi>(`${API_ORDENES}/api/v1/compras/cupon`, {
+        method: "POST",
+        body: JSON.stringify({
+            codigo,
+            items: items.map(({ id, cantidad }) => ({ id, cantidad }))
+        })
+    });
+}
+
+export function pagarCompraApi(peticion: PeticionCompraApi): Promise<RespuestaPagoApi> {
+    return solicitarApi<RespuestaPagoApi>(`${API_ORDENES}/api/v1/compras`, {
+        method: "POST",
+        body: JSON.stringify(peticion)
+    });
 }
 
 export function enviarMensajeContacto(mensaje: PeticionMensajeContacto): Promise<void> {

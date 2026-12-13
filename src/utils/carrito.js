@@ -1,11 +1,11 @@
 // Lógica del carrito de compras. Todo se guarda en localStorage.
 
-import { obtenerProducto, actualizarProducto } from '../datos/productos'
-import { proximoNumeroOrden, crearOrden } from '../datos/ordenes'
+import { obtenerProducto } from '../datos/productos'
 import { buscarCupon } from '../datos/cupones'
 
 const CLAVE_CARRITO = 'carritoFerreteria'
 const CLAVE_CUPON = 'cuponFerreteria'
+const CLAVE_PORCENTAJE_CUPON = 'porcentajeCuponFerreteria'
 const CLAVE_PEDIDO = 'ultimoPedidoFerreteria'
 const EVENTO = 'carrito-actualizado'
 
@@ -113,6 +113,7 @@ export function quitarProducto(id) {
 // Botón "Limpiar" (también olvida el cupón)
 export function vaciarCarrito() {
     localStorage.removeItem(CLAVE_CUPON)
+    localStorage.removeItem(CLAVE_PORCENTAJE_CUPON)
     return guardarCarrito([])
 }
 
@@ -135,22 +136,23 @@ export function motivoSinCupon(carrito) {
 }
 
 // Botón "Aplicar". Devuelve el mensaje de error, o '' si quedó aplicado.
-export function aplicarCupon(codigo, carrito = obtenerCarrito()) {
+export function aplicarCupon(codigo, porcentaje, carrito = obtenerCarrito()) {
     if (codigo.trim() === '') return 'Ingresa un cupón.'
-
-    const cupon = buscarCupon(codigo)
-    if (!cupon) return 'Este cupón no existe.'
-
     const motivo = motivoSinCupon(carrito)
     if (motivo !== '') return motivo
+    if (!Number.isInteger(porcentaje) || porcentaje < 1 || porcentaje > 100) {
+        return 'El servidor devolvió un porcentaje de cupón no válido.'
+    }
 
-    localStorage.setItem(CLAVE_CUPON, cupon.codigo)
+    localStorage.setItem(CLAVE_CUPON, codigo.trim().toUpperCase())
+    localStorage.setItem(CLAVE_PORCENTAJE_CUPON, String(porcentaje))
     window.dispatchEvent(new Event(EVENTO))
     return ''
 }
 
 export function quitarCupon() {
     localStorage.removeItem(CLAVE_CUPON)
+    localStorage.removeItem(CLAVE_PORCENTAJE_CUPON)
     window.dispatchEvent(new Event(EVENTO))
 }
 
@@ -172,11 +174,17 @@ export function calcularTotal(carrito = obtenerCarrito()) {
 /** @returns {import('./tipos').ResumenCompra} */
 export function calcularResumen(carrito = obtenerCarrito()) {
     const subtotal = calcularTotal(carrito)
-    const cupon = buscarCupon(localStorage.getItem(CLAVE_CUPON) ?? '')
-    const motivo = cupon ? motivoSinCupon(carrito) : ''
-    const descuento = cupon && motivo === '' ? Math.round(subtotal * cupon.porcentaje / 100) : 0
+    const codigo = localStorage.getItem(CLAVE_CUPON) ?? ''
+    const porcentajeGuardado = Number(localStorage.getItem(CLAVE_PORCENTAJE_CUPON))
+    const porcentaje = porcentajeGuardado > 0
+        ? porcentajeGuardado
+        : buscarCupon(codigo)?.porcentaje ?? 0
+    const motivo = codigo !== '' && porcentaje > 0 ? motivoSinCupon(carrito) : ''
+    const descuento = codigo !== '' && porcentaje > 0 && motivo === ''
+        ? Math.round(subtotal * porcentaje / 100)
+        : 0
 
-    return { subtotal, cupon: cupon?.codigo ?? '', motivo, descuento, total: subtotal - descuento }
+    return { subtotal, cupon: codigo, motivo, descuento, total: subtotal - descuento }
 }
 
 export function contarUnidades(carrito = obtenerCarrito()) {
@@ -237,86 +245,9 @@ export function validarCliente(c) {
     return errores
 }
 
-// ---------------------------------------------------------------
-// PAGO (simulado: no hay pasarela de pago real)
-// ---------------------------------------------------------------
-
-// Intenta pagar lo que hay en el carrito y guarda el resultado en 'ultimoPedidoFerreteria'.
-// - Pago correcto: crea la orden (la ve el admin), descuenta el stock y vacía el carrito.
-// - Pago con error: el carrito se conserva para poder reintentar.
-// "aprobado" es la respuesta del banco. Como no hay uno real, se elige en la pantalla de
-// pago. Aunque esté aprobado, la compra falla si no hay stock suficiente.
-/**
- * @param {import('./tipos').DatosCliente} cliente
- * @param {boolean} aprobado
- * @returns {import('./tipos').Pedido}
- */
-export function procesarPago(cliente, aprobado) {
-    const items = obtenerCarrito()
-    const { subtotal, descuento, cupon, total } = calcularResumen(items)
-    const numero = proximoNumeroOrden()
-
-    /** @type {import('./tipos').Pedido} */
-    const pedido = {
-        numero: numero,
-        codigoOrden: 'ORDER' + numero,
-        fecha: new Date().toISOString(),
-        cliente: cliente,
-        items: items,
-        subtotal: subtotal,
-        descuento: descuento,
-        cupon: descuento > 0 ? cupon : '',
-        total: total,
-        estado: 'error',
-        motivo: ''
-    }
-
-    const sinStock = items.find(i => i.cantidad > stockDisponible(i.id))
-
-    if (items.length === 0) {
-        pedido.motivo = 'El carrito está vacío.'
-    } else if (sinStock) {
-        pedido.motivo = `No hay stock suficiente de "${sinStock.nombre}".`
-    } else if (!aprobado) {
-        pedido.motivo = 'El medio de pago rechazó la transacción.'
-    }
-
-    if (pedido.motivo === '') {
-        // Si se retira en tienda, la orden no lleva dirección
-        const direccion = cliente.entrega === 'retiro' ? '' : [
-            cliente.calle,
-            cliente.departamento ? `Depto ${cliente.departamento}` : '',
-            cliente.comuna,
-            cliente.region
-        ].filter(texto => texto !== '').join(', ')
-
-        // Esta es la orden que aparece en el panel de administración
-        const orden = crearOrden({
-            correo: cliente.correo,
-            nombre: `${cliente.nombre} ${cliente.apellidos}`,
-            entrega: cliente.entrega,
-            direccion: direccion,
-            items: items.map(i => ({ id: i.id, nombre: i.nombre, precio: i.precio, cantidad: i.cantidad })),
-            descuento: pedido.descuento,
-            cupon: pedido.cupon
-        })
-
-        // Descuenta lo vendido del stock
-        items.forEach(i => {
-            const producto = obtenerProducto(i.id)
-            if (producto && typeof producto.stock === 'number') {
-                actualizarProducto(i.id, { stock: Math.max(0, producto.stock - i.cantidad) })
-            }
-        })
-
-        vaciarCarrito()
-        pedido.numero = orden.numero
-        pedido.codigoOrden = 'ORDER' + orden.numero
-        pedido.estado = 'exitoso'
-    }
-
+/** @param {import('./tipos').Pedido} pedido */
+export function guardarUltimoPedido(pedido) {
     localStorage.setItem(CLAVE_PEDIDO, JSON.stringify(pedido))
-    return pedido
 }
 
 // Último pedido (correcto o con error), para mostrarlo en las pantallas de resultado.
