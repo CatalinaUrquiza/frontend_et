@@ -11,7 +11,7 @@ function AdminUsuarioDetalle() {
     if (!usuario) {
         return (
             <div>
-                <h2>Usuario no encontrado</h2>
+                <h1>Usuario no encontrado</h1>
                 <Link to="/admin/usuarios" className="btn btn-outline-dark mt-3">Volver</Link>
             </div>
         )
@@ -27,9 +27,9 @@ function AdminUsuarioDetalle() {
     return (
         <div>
 
-            <div className="d-flex justify-content-between align-items-center mb-4">
+            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
                 <div>
-                    <h2>{usuario.nombre || usuario.correo}</h2>
+                    <h1>{usuario.nombre || usuario.correo}</h1>
                     <p className="text-muted mb-0">Detalle del usuario</p>
                 </div>
                 <div className="d-flex gap-2">
@@ -47,7 +47,7 @@ function AdminUsuarioDetalle() {
                 <div className="col-12 col-lg-6">
                     <div className="card shadow-sm dash-card h-100">
                         <div className="card-body">
-                            <h5 className="mb-3">Datos</h5>
+                            <h2 className="h5 mb-3">Datos</h2>
                             <p className="mb-1"><strong>Correo:</strong> {usuario.correo}</p>
                             <p className="mb-1"><strong>Nombre:</strong> {[usuario.nombre, usuario.apellidos].filter(Boolean).join(" ") || "—"}</p>
                             <p className="mb-1"><strong>RUN:</strong> {usuario.run || "—"}</p>
@@ -63,7 +63,7 @@ function AdminUsuarioDetalle() {
                 <div className="col-12 col-lg-6">
                     <div className="card shadow-sm dash-card h-100">
                         <div className="card-body">
-                            <h5 className="mb-3">Resumen de compras</h5>
+                            <h2 className="h5 mb-3">Resumen de compras</h2>
                             <p className="mb-1"><strong>Compras realizadas:</strong> {compras.length}</p>
                             <p className="mb-0"><strong>Total gastado:</strong> ${totalGastado.toLocaleString('es-CL')}</p>
                         </div>
@@ -75,39 +75,41 @@ function AdminUsuarioDetalle() {
             <div className="card shadow-sm dash-card">
                 <div className="card-body">
 
-                    <h5 className="mb-3">Historial de compras</h5>
+                    <h2 className="h5 mb-3">Historial de compras</h2>
 
                     {compras.length === 0 && (
                         <p className="text-muted mb-0">Este usuario aún no tiene compras.</p>
                     )}
 
                     {compras.length > 0 && (
-                        <table className="table align-middle mb-0">
-                            <thead>
-                                <tr>
-                                    <th>N°</th>
-                                    <th>Fecha</th>
-                                    <th>Total</th>
-                                    <th>Estado</th>
-                                    <th>Boleta</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {[...compras].reverse().map(o => (
-                                    <tr key={o.numero}>
-                                        <td>#{o.numero}</td>
-                                        <td>{new Date(o.fecha).toLocaleDateString('es-CL')}</td>
-                                        <td>${o.total.toLocaleString('es-CL')}</td>
-                                        <td>{o.estado}</td>
-                                        <td>
-                                            <Link to={`/admin/ordenes/${o.numero}`} className="btn btn-sm btn-outline-dark">
-                                                Ver boleta
-                                            </Link>
-                                        </td>
+                        <div className="table-responsive">
+                            <table className="table align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>N°</th>
+                                        <th>Fecha</th>
+                                        <th>Total</th>
+                                        <th>Estado</th>
+                                        <th>Boleta</th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    {[...compras].reverse().map(o => (
+                                        <tr key={o.numero}>
+                                            <td>#{o.numero}</td>
+                                            <td>{new Date(o.fecha).toLocaleDateString('es-CL')}</td>
+                                            <td>${o.total.toLocaleString('es-CL')}</td>
+                                            <td>{o.estado}</td>
+                                            <td>
+                                                <Link to={`/admin/ordenes/${o.numero}`} className="btn btn-sm btn-outline-dark">
+                                                    Ver boleta
+                                                </Link>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
                     )}
 
                 </div>

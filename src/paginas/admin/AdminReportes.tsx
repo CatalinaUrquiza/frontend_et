@@ -123,11 +123,13 @@ function AdminReportes() {
 
             <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
                 <div>
-                    <h2>Reportes</h2>
+                    <h1>Reportes</h1>
                     <p className="text-muted mb-0">Resumen de ventas e inventario</p>
                 </div>
-                <div>
+                <div className="d-flex align-items-center gap-2">
+                    <label htmlFor="periodo">Período</label>
                     <select
+                        id="periodo"
                         className="form-select"
                         value={periodo}
                         onChange={(e) => setPeriodo(e.target.value)}
@@ -146,7 +148,7 @@ function AdminReportes() {
                     <div className="card border-0 h-100" style={{ background: '#0f2240', color: 'white' }}>
                         <div className="card-body">
                             <small className="text-uppercase" style={{ opacity: 0.7 }}>Total vendido</small>
-                            <h2 className="my-2">{dinero(totalVendido)}</h2>
+                            <p className="fs-3 fw-bold my-2">{dinero(totalVendido)}</p>
                             <p className="mb-0" style={{ opacity: 0.8 }}>
                                 Suma de las órdenes no canceladas del período.
                             </p>
@@ -160,7 +162,7 @@ function AdminReportes() {
                             <div className="card shadow-sm dash-card h-100">
                                 <div className="card-body">
                                     <small className="text-muted">Órdenes</small>
-                                    <h3 className="mb-0">{filtradas.length}</h3>
+                                    <p className="h3 mb-0">{filtradas.length}</p>
                                     <small className="text-muted">{canceladas} canceladas</small>
                                 </div>
                             </div>
@@ -169,7 +171,7 @@ function AdminReportes() {
                             <div className="card shadow-sm dash-card h-100">
                                 <div className="card-body">
                                     <small className="text-muted">Ticket promedio</small>
-                                    <h3 className="mb-0">{dinero(ticketPromedio)}</h3>
+                                    <p className="h3 mb-0">{dinero(ticketPromedio)}</p>
                                     <small className="text-muted">por orden válida</small>
                                 </div>
                             </div>
@@ -178,7 +180,7 @@ function AdminReportes() {
                             <div className="card shadow-sm dash-card h-100">
                                 <div className="card-body">
                                     <small className="text-muted">Stock crítico</small>
-                                    <h3 className="mb-0">{criticos.length}</h3>
+                                    <p className="h3 mb-0">{criticos.length}</p>
                                     <small className="text-muted">de {productos.length} productos</small>
                                 </div>
                             </div>
@@ -194,25 +196,27 @@ function AdminReportes() {
                 <div className="col-12 col-lg-6">
                     <div className="card shadow-sm dash-card h-100">
                         <div className="card-body">
-                            <h5 className="mb-3">Ventas por estado</h5>
-                            <table className="table align-middle mb-0">
-                                <thead>
-                                    <tr>
-                                        <th>Estado</th>
-                                        <th className="text-end">Órdenes</th>
-                                        <th className="text-end">Total</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {porEstado.map((e: FilaEstado) => (
-                                        <tr key={e.estado}>
-                                            <td>{e.estado}</td>
-                                            <td className="text-end">{e.cantidad}</td>
-                                            <td className="text-end">{dinero(e.total)}</td>
+                            <h2 className="h5 mb-3">Ventas por estado</h2>
+                            <div className="table-responsive">
+                                <table className="table align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Estado</th>
+                                            <th className="text-end">Órdenes</th>
+                                            <th className="text-end">Total</th>
                                         </tr>
-                                    ))}
-                                </tbody>
-                            </table>
+                                    </thead>
+                                    <tbody>
+                                        {porEstado.map((e: FilaEstado) => (
+                                            <tr key={e.estado}>
+                                                <td>{e.estado}</td>
+                                                <td className="text-end">{e.cantidad}</td>
+                                                <td className="text-end">{dinero(e.total)}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -221,7 +225,7 @@ function AdminReportes() {
                 <div className="col-12 col-lg-6">
                     <div className="card shadow-sm dash-card h-100">
                         <div className="card-body">
-                            <h5 className="mb-3">Ventas por categoría</h5>
+                            <h2 className="h5 mb-3">Ventas por categoría</h2>
 
                             {listaCategorias.length === 0 && (
                                 <p className="text-muted mb-0">Aún no hay ventas en este período.</p>
@@ -250,33 +254,35 @@ function AdminReportes() {
             {/* Más vendidos */}
             <div className="card shadow-sm dash-card mb-4">
                 <div className="card-body">
-                    <h5 className="mb-3">Productos más vendidos</h5>
+                    <h2 className="h5 mb-3">Productos más vendidos</h2>
 
                     {masVendidos.length === 0 && (
                         <p className="text-muted mb-0">Aún no hay ventas en este período.</p>
                     )}
 
                     {masVendidos.length > 0 && (
-                        <table className="table align-middle mb-0">
-                            <thead>
-                                <tr>
-                                    <th>Código</th>
-                                    <th>Producto</th>
-                                    <th className="text-end">Unidades</th>
-                                    <th className="text-end">Ingresos</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {masVendidos.map((p: Vendido) => (
-                                    <tr key={p.id}>
-                                        <td>{p.id}</td>
-                                        <td>{p.nombre}</td>
-                                        <td className="text-end">{p.cantidad}</td>
-                                        <td className="text-end">{dinero(p.ingresos)}</td>
+                        <div className="table-responsive">
+                            <table className="table align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Código</th>
+                                        <th>Producto</th>
+                                        <th className="text-end">Unidades</th>
+                                        <th className="text-end">Ingresos</th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    {masVendidos.map((p: Vendido) => (
+                                        <tr key={p.id}>
+                                            <td>{p.id}</td>
+                                            <td>{p.nombre}</td>
+                                            <td className="text-end">{p.cantidad}</td>
+                                            <td className="text-end">{dinero(p.ingresos)}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
                     )}
                 </div>
             </div>
@@ -286,7 +292,7 @@ function AdminReportes() {
                 <div className="card-body">
 
                     <div className="d-flex justify-content-between align-items-center mb-3">
-                        <h5 className="mb-0">Listado de productos críticos</h5>
+                        <h2 className="h5 mb-0">Listado de productos críticos</h2>
                         <Link to="/admin/productos" className="btn btn-sm btn-outline-dark">Ir a productos</Link>
                     </div>
 
@@ -295,32 +301,34 @@ function AdminReportes() {
                     )}
 
                     {criticos.length > 0 && (
-                        <table className="table align-middle mb-0">
-                            <thead>
-                                <tr>
-                                    <th>Código</th>
-                                    <th>Producto</th>
-                                    <th className="text-end">Stock</th>
-                                    <th className="text-end">Nivel crítico</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {criticos.map((p: Producto) => (
-                                    <tr key={p.id}>
-                                        <td>{p.id}</td>
-                                        <td>{p.nombre}</td>
-                                        <td className="text-end"><span className="badge bg-danger">{p.stock}</span></td>
-                                        <td className="text-end">{p.stockCritico}</td>
-                                        <td className="text-end">
-                                            <Link to={`/admin/productos/editar/${p.id}`} className="btn btn-sm btn-outline-dark">
-                                                Reponer
-                                            </Link>
-                                        </td>
+                        <div className="table-responsive">
+                            <table className="table align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Código</th>
+                                        <th>Producto</th>
+                                        <th className="text-end">Stock</th>
+                                        <th className="text-end">Nivel crítico</th>
+                                        <th></th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    {criticos.map((p: Producto) => (
+                                        <tr key={p.id}>
+                                            <td>{p.id}</td>
+                                            <td>{p.nombre}</td>
+                                            <td className="text-end"><span className="badge bg-danger">{p.stock}</span></td>
+                                            <td className="text-end">{p.stockCritico}</td>
+                                            <td className="text-end">
+                                                <Link to={`/admin/productos/editar/${p.id}`} className="btn btn-sm btn-outline-dark">
+                                                    Reponer
+                                                </Link>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
                     )}
                 </div>
             </div>
@@ -328,41 +336,43 @@ function AdminReportes() {
             {/* Actividad reciente */}
             <div className="card shadow-sm dash-card">
                 <div className="card-body">
-                    <h5 className="mb-3">Órdenes recientes</h5>
+                    <h2 className="h5 mb-3">Órdenes recientes</h2>
 
                     {recientes.length === 0 && (
                         <p className="text-muted mb-0">Aún no hay órdenes en este período.</p>
                     )}
 
                     {recientes.length > 0 && (
-                        <table className="table align-middle mb-0">
-                            <thead>
-                                <tr>
-                                    <th>N°</th>
-                                    <th>Fecha</th>
-                                    <th>Cliente</th>
-                                    <th className="text-end">Total</th>
-                                    <th>Estado</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {recientes.map((o: Orden) => (
-                                    <tr key={o.numero}>
-                                        <td>#{o.numero}</td>
-                                        <td>{new Date(o.fecha).toLocaleDateString('es-CL')}</td>
-                                        <td>{o.nombre || o.correo}</td>
-                                        <td className="text-end">{dinero(o.total)}</td>
-                                        <td>{o.estado}</td>
-                                        <td className="text-end">
-                                            <Link to={`/admin/ordenes/${o.numero}`} className="btn btn-sm btn-outline-dark">
-                                                Ver boleta
-                                            </Link>
-                                        </td>
+                        <div className="table-responsive">
+                            <table className="table align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>N°</th>
+                                        <th>Fecha</th>
+                                        <th>Cliente</th>
+                                        <th className="text-end">Total</th>
+                                        <th>Estado</th>
+                                        <th></th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    {recientes.map((o: Orden) => (
+                                        <tr key={o.numero}>
+                                            <td>#{o.numero}</td>
+                                            <td>{new Date(o.fecha).toLocaleDateString('es-CL')}</td>
+                                            <td>{o.nombre || o.correo}</td>
+                                            <td className="text-end">{dinero(o.total)}</td>
+                                            <td>{o.estado}</td>
+                                            <td className="text-end">
+                                                <Link to={`/admin/ordenes/${o.numero}`} className="btn btn-sm btn-outline-dark">
+                                                    Ver boleta
+                                                </Link>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
                     )}
                 </div>
             </div>

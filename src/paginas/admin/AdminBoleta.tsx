@@ -11,7 +11,7 @@ function AdminBoleta() {
     if (!orden) {
         return (
             <div>
-                <h2>Boleta no encontrada</h2>
+                <h1>Boleta no encontrada</h1>
                 <Link to="/admin/ordenes" className="btn btn-outline-dark mt-3">Volver</Link>
             </div>
         )
@@ -37,11 +37,11 @@ function AdminBoleta() {
 
                     <div className="d-flex justify-content-between mb-4">
                         <div>
-                            <h4 className="mb-0">Ferretería</h4>
+                            <h1 className="mb-0">Ferretería Los Maestros</h1>
                             <small className="text-muted">Boleta electrónica</small>
                         </div>
                         <div className="text-end">
-                            <h5 className="mb-0">N° {orden.numero}</h5>
+                            <p className="h5 mb-0">N° {orden.numero}</p>
                             <small className="text-muted">{new Date(orden.fecha).toLocaleString('es-CL')}</small>
                         </div>
                     </div>
@@ -53,34 +53,36 @@ function AdminBoleta() {
                     </p>
                     <p className="mb-4"><strong>Estado:</strong> {orden.estado}</p>
 
-                    <table className="table">
-                        <thead>
-                            <tr>
-                                <th>Código</th>
-                                <th>Producto</th>
-                                <th className="text-end">Precio</th>
-                                <th className="text-end">Cant.</th>
-                                <th className="text-end">Subtotal</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {orden.items.map((i: ItemOrden) => (
-                                <tr key={i.id}>
-                                    <td>{i.id}</td>
-                                    <td>{i.nombre}</td>
-                                    <td className="text-end">${i.precio.toLocaleString('es-CL')}</td>
-                                    <td className="text-end">{i.cantidad}</td>
-                                    <td className="text-end">${(i.precio * i.cantidad).toLocaleString('es-CL')}</td>
+                    <div className="table-responsive">
+                        <table className="table">
+                            <thead>
+                                <tr>
+                                    <th>Código</th>
+                                    <th>Producto</th>
+                                    <th className="text-end">Precio</th>
+                                    <th className="text-end">Cant.</th>
+                                    <th className="text-end">Subtotal</th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                {orden.items.map((i: ItemOrden) => (
+                                    <tr key={i.id}>
+                                        <td>{i.id}</td>
+                                        <td>{i.nombre}</td>
+                                        <td className="text-end">${i.precio.toLocaleString('es-CL')}</td>
+                                        <td className="text-end">{i.cantidad}</td>
+                                        <td className="text-end">${(i.precio * i.cantidad).toLocaleString('es-CL')}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
 
                     <div className="text-end">
                         <DetalleDescuento subtotal={orden.total + descuento} descuento={descuento} cupon={orden.cupon} />
                         <p className="mb-1">Neto: ${neto.toLocaleString('es-CL')}</p>
                         <p className="mb-1">IVA (19%): ${iva.toLocaleString('es-CL')}</p>
-                        <h5>Total: ${orden.total.toLocaleString('es-CL')}</h5>
+                        <p className="h5">Total: ${orden.total.toLocaleString('es-CL')}</p>
                     </div>
 
                 </div>

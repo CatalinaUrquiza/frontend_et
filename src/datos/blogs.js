@@ -60,7 +60,7 @@ const blogs = [
         video: {
             // PEGA AQUÍ EL LINK DE YOUTUBE, entre las comillas.
             // Mientras esté vacío, la noticia se muestra sin video.
-            enlace: "",
+            enlace: "https://www.youtube.com/watch?v=MF8fBAb6neI",
             titulo: "Cómo preparar mezcla de cemento"
         }
     }

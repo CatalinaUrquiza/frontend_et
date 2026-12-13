@@ -29,7 +29,7 @@ function AdminCategorias() {
 
             <div className="d-flex justify-content-between align-items-center mb-4">
                 <div>
-                    <h2>Categorías</h2>
+                    <h1>Categorías</h1>
                     <p className="text-muted mb-0">{categorias.length} categorías</p>
                 </div>
                 <Link to="/admin/categorias/nueva" className="btn btn-dark">+ Nueva categoría</Link>

@@ -44,7 +44,7 @@ function AdminCategoriaForm() {
         <div className="row justify-content-center">
             <div className="col-12 col-lg-6">
 
-                <h2 className="mb-4">{editando ? "Editar categoría" : "Nueva categoría"}</h2>
+                <h1 className="mb-4">{editando ? "Editar categoría" : "Nueva categoría"}</h1>
 
                 <div className="card shadow-sm p-4">
 

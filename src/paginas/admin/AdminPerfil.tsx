@@ -23,7 +23,7 @@ function AdminPerfil() {
     if (!activo) {
         return (
             <div>
-                <h2>Perfil</h2>
+                <h1>Perfil</h1>
                 <p className="text-muted">No hay una sesión activa.</p>
                 <Link to="/login" className="btn btn-outline-dark">Iniciar sesión</Link>
             </div>
@@ -35,7 +35,7 @@ function AdminPerfil() {
         return (
             <div className="row justify-content-center">
                 <div className="col-12 col-lg-6">
-                    <h2 className="mb-4">Mi perfil</h2>
+                    <h1 className="mb-4">Mi perfil</h1>
                     <div className="card shadow-sm p-4">
                         <p className="mb-1"><strong>Nombre:</strong> {activo.nombre || "—"}</p>
                         <p className="mb-1"><strong>Correo:</strong> {activo.correo}</p>
@@ -77,7 +77,7 @@ function AdminPerfil() {
         <div className="row justify-content-center">
             <div className="col-12 col-lg-6">
 
-                <h2 className="mb-4">Mi perfil</h2>
+                <h1 className="mb-4">Mi perfil</h1>
 
                 <div className="card shadow-sm p-4">
 
@@ -93,7 +93,7 @@ function AdminPerfil() {
                         <CampoFormulario etiqueta="Nombre *" tipo="text" autoCompletar="name" {...campo("nombre")} />
 
                         <hr />
-                        <h6 className="mb-3">Cambiar contraseña (opcional)</h6>
+                        <h2 className="h6 mb-3">Cambiar contraseña (opcional)</h2>
 
                         <CampoFormulario etiqueta="Contraseña actual" tipo="password" autoCompletar="current-password" {...campo("claveActual")} />
                         <CampoFormulario etiqueta="Nueva contraseña" tipo="password" ayuda="Entre 4 y 10 caracteres" autoCompletar="new-password" {...campo("clave")} />

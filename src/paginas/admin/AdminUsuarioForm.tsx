@@ -54,7 +54,7 @@ function AdminUsuarioForm() {
     if (existente && esDePrueba(existente.correo)) {
         return (
             <div>
-                <h2>Usuario de prueba</h2>
+                <h1>Usuario de prueba</h1>
                 <p className="text-muted">Este usuario viene predefinido y no se puede editar.</p>
                 <Link to="/admin/usuarios" className="btn btn-outline-dark">Volver</Link>
             </div>
@@ -88,7 +88,7 @@ function AdminUsuarioForm() {
         <div className="row justify-content-center">
             <div className="col-12 col-lg-8">
 
-                <h2 className="mb-4">{existente ? "Editar usuario" : "Nuevo usuario"}</h2>
+                <h1 className="mb-4">{existente ? "Editar usuario" : "Nuevo usuario"}</h1>
 
                 <div className="card shadow-sm p-4">
 

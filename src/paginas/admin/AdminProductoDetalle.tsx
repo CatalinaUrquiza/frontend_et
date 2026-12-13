@@ -14,7 +14,7 @@ function AdminProductoDetalle() {
     if (!producto) {
         return (
             <div>
-                <h2>Producto no encontrado</h2>
+                <h1>Producto no encontrado</h1>
                 <Link to="/admin/productos" className="btn btn-outline-dark mt-3">Volver</Link>
             </div>
         )
@@ -27,7 +27,7 @@ function AdminProductoDetalle() {
 
             <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
                 <div>
-                    <h2>{producto.nombre}</h2>
+                    <h1>{producto.nombre}</h1>
                     <p className="text-muted mb-0">Código: {producto.id}</p>
                 </div>
                 <div className="d-flex gap-2">

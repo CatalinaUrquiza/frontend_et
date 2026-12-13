@@ -58,6 +58,11 @@ h2 {
     object-fit: cover;
 }
 
+/* ===== Inicio de sesión ===== */
+.img-logo-login {
+    height: 110px;
+}
+
 /* ===== Página 404 ===== */
 .codigo-404 {
     margin: 0;
@@ -203,6 +208,9 @@ h2 {
 .admin-main h2 {
     text-align: left;
     text-transform: none;
+}
+
+.admin-main h1 {
     font-size: 1.6rem;
     margin-bottom: 0.25rem;
 }
@@ -277,7 +285,8 @@ h2 {
     margin-bottom: 0.5rem;
 }
 
-.dash-acceso h6 {
+.dash-acceso h2 {
+    text-align: center;
     font-weight: 700;
     margin-bottom: 0.35rem;
 }

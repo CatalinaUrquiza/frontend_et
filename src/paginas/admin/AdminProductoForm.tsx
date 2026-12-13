@@ -95,7 +95,7 @@ function AdminProductoForm() {
         <div className="row justify-content-center">
             <div className="col-12 col-lg-8">
 
-                <h2 className="mb-4">{editando ? "Editar producto" : "Nuevo producto"}</h2>
+                <h1 className="mb-4">{editando ? "Editar producto" : "Nuevo producto"}</h1>
 
                 <div className="card shadow-sm p-4">
 

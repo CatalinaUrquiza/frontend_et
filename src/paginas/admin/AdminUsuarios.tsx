@@ -34,7 +34,7 @@ function AdminUsuarios() {
 
             <div className="d-flex justify-content-between align-items-center mb-4">
                 <div>
-                    <h2>Usuarios</h2>
+                    <h1>Usuarios</h1>
                     <p className="text-muted mb-0">{usuarios.length} usuarios</p>
                 </div>
                 <Link to="/admin/usuarios/nuevo" className="btn btn-dark">+ Nuevo usuario</Link>

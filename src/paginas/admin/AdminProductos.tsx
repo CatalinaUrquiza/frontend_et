@@ -32,7 +32,7 @@ function AdminProductos() {
 
             <div className="d-flex justify-content-between align-items-center mb-4">
                 <div>
-                    <h2>Productos</h2>
+                    <h1>Productos</h1>
                     <p className="text-muted mb-0">{lista.length} productos</p>
                 </div>
 

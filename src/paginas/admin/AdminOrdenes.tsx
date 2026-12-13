@@ -20,7 +20,7 @@ function AdminOrdenes() {
         <div>
 
             <div className="mb-4">
-                <h2>Órdenes</h2>
+                <h1>Órdenes</h1>
                 <p className="text-muted mb-0">{ordenes.length} órdenes</p>
             </div>
 
