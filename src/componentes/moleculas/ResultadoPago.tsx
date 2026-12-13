@@ -15,10 +15,10 @@ function ResultadoPago({ aprobado, alCambiar }: ResultadoPagoProps) {
     return (
         <fieldset className="border rounded bg-light p-3 mb-4">
 
-            <legend className="fs-6 fw-bold mb-1">Simulación del pago</legend>
+            <legend className="fs-6 fw-bold mb-1">Simulación del pago*</legend>
 
-            <p className="small text-muted mb-2">
-                No se cobra dinero real. Elige la respuesta del banco:
+            <p className="small text-muted fst-italic mb-2">
+                *Simulación con fines de prueba para los desarrolladores
             </p>
 
             {opciones.map(o => (
