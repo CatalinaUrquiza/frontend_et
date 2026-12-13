@@ -26,9 +26,21 @@ export interface Pedido {
     fecha: string;
     cliente: DatosCliente;
     items: ItemCarrito[];
+    subtotal?: number;         // opcionales: los pedidos antiguos no los tienen
+    descuento?: number;
+    cupon?: string;
     total: number;
     estado: 'exitoso' | 'error';
     motivo: string;            // por qué falló el pago (vacío si salió bien)
+}
+
+// Montos del carrito
+export interface ResumenCompra {
+    subtotal: number;
+    cupon: string;             // código ingresado (vacío si no hay)
+    motivo: string;            // por qué el cupón no descuenta (vacío si está todo bien)
+    descuento: number;
+    total: number;
 }
 
 export interface Producto {
@@ -128,6 +140,8 @@ export interface Orden {
     correo: string;
     nombre?: string;
     items: ItemOrden[];
+    descuento?: number;
+    cupon?: string;
     total: number;
     estado: string;
 }

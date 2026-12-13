@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
+import DetalleDescuento from '../../componentes/moleculas/DetalleDescuento'
 import { obtenerOrden } from '../../datos/ordenes'
 import type { ItemOrden } from '../../utils/tipos'
 
@@ -15,6 +16,9 @@ function AdminBoleta() {
             </div>
         )
     }
+
+    // Las órdenes antiguas no tienen descuento
+    const descuento = orden.descuento ?? 0
 
     // El total ya incluye IVA (19%)
     const neto = Math.round(orden.total / 1.19)
@@ -70,6 +74,7 @@ function AdminBoleta() {
                     </table>
 
                     <div className="text-end">
+                        <DetalleDescuento subtotal={orden.total + descuento} descuento={descuento} cupon={orden.cupon} />
                         <p className="mb-1">Neto: ${neto.toLocaleString('es-CL')}</p>
                         <p className="mb-1">IVA (19%): ${iva.toLocaleString('es-CL')}</p>
                         <h5>Total: ${orden.total.toLocaleString('es-CL')}</h5>

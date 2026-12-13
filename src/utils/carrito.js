@@ -2,14 +2,12 @@
 
 import { obtenerProducto, actualizarProducto } from '../datos/productos'
 import { proximoNumeroOrden, crearOrden } from '../datos/ordenes'
+import { buscarCupon } from '../datos/cupones'
 
 const CLAVE_CARRITO = 'carritoFerreteria'
+const CLAVE_CUPON = 'cuponFerreteria'
 const CLAVE_PEDIDO = 'ultimoPedidoFerreteria'
 const EVENTO = 'carrito-actualizado'
-
-// Probabilidad de que el pago simulado falle (0.2 = 20%).
-// Ponlo en 0 para que siempre salga bien, o en 1 para que siempre falle.
-export const PROBABILIDAD_ERROR_PAGO = 0.2
 
 // ---------------------------------------------------------------
 // LECTURA / ESCRITURA
@@ -112,9 +110,48 @@ export function quitarProducto(id) {
     return guardarCarrito(obtenerCarrito().filter(p => p.id !== id))
 }
 
-// Botón "Limpiar"
+// Botón "Limpiar" (también olvida el cupón)
 export function vaciarCarrito() {
+    localStorage.removeItem(CLAVE_CUPON)
     return guardarCarrito([])
+}
+
+// ---------------------------------------------------------------
+// CUPÓN DE DESCUENTO
+// ---------------------------------------------------------------
+
+// Regla de la tienda: no hay descuento sobre descuento. Si algún producto del
+// carrito está en oferta, no se puede usar cupón.
+// Devuelve el motivo por el que no se puede usar, o '' si se puede.
+export function motivoSinCupon(carrito) {
+    if (carrito.length === 0) return 'Añade productos antes de usar un cupón.'
+
+    const enOferta = carrito.filter(p => p.precioOriginal)
+    if (enOferta.length > 0) {
+        return `El cupón no se puede usar junto con productos en oferta: ${enOferta.map(p => p.nombre).join(', ')}.`
+    }
+
+    return ''
+}
+
+// Botón "Aplicar". Devuelve el mensaje de error, o '' si quedó aplicado.
+export function aplicarCupon(codigo, carrito = obtenerCarrito()) {
+    if (codigo.trim() === '') return 'Ingresa un cupón.'
+
+    const cupon = buscarCupon(codigo)
+    if (!cupon) return 'Este cupón no existe.'
+
+    const motivo = motivoSinCupon(carrito)
+    if (motivo !== '') return motivo
+
+    localStorage.setItem(CLAVE_CUPON, cupon.codigo)
+    window.dispatchEvent(new Event(EVENTO))
+    return ''
+}
+
+export function quitarCupon() {
+    localStorage.removeItem(CLAVE_CUPON)
+    window.dispatchEvent(new Event(EVENTO))
 }
 
 // ---------------------------------------------------------------
@@ -125,8 +162,21 @@ export function calcularSubtotal(item) {
     return item.precio * item.cantidad
 }
 
+// Suma de los productos, sin cupón
 export function calcularTotal(carrito = obtenerCarrito()) {
     return carrito.reduce((suma, p) => suma + calcularSubtotal(p), 0)
+}
+
+// Lo que realmente se paga. La regla del cupón se revisa cada vez que se calcula:
+// si después de aplicarlo se añade un producto en oferta, deja de descontar.
+/** @returns {import('./tipos').ResumenCompra} */
+export function calcularResumen(carrito = obtenerCarrito()) {
+    const subtotal = calcularTotal(carrito)
+    const cupon = buscarCupon(localStorage.getItem(CLAVE_CUPON) ?? '')
+    const motivo = cupon ? motivoSinCupon(carrito) : ''
+    const descuento = cupon && motivo === '' ? Math.round(subtotal * cupon.porcentaje / 100) : 0
+
+    return { subtotal, cupon: cupon?.codigo ?? '', motivo, descuento, total: subtotal - descuento }
 }
 
 export function contarUnidades(carrito = obtenerCarrito()) {
@@ -186,18 +236,29 @@ export function validarCliente(c) {
 // Intenta pagar lo que hay en el carrito y guarda el resultado en 'ultimoPedidoFerreteria'.
 // - Pago correcto: crea la orden (la ve el admin), descuenta el stock y vacía el carrito.
 // - Pago con error: el carrito se conserva para poder reintentar.
-/** @returns {any} el pedido: { numero, codigoOrden, fecha, cliente, items, total, estado, motivo } */
-export function procesarPago(cliente) {
+// "aprobado" es la respuesta del banco. Como no hay uno real, se elige en la pantalla de
+// pago. Aunque esté aprobado, la compra falla si no hay stock suficiente.
+/**
+ * @param {import('./tipos').DatosCliente} cliente
+ * @param {boolean} aprobado
+ * @returns {import('./tipos').Pedido}
+ */
+export function procesarPago(cliente, aprobado) {
     const items = obtenerCarrito()
+    const { subtotal, descuento, cupon, total } = calcularResumen(items)
     const numero = proximoNumeroOrden()
 
+    /** @type {import('./tipos').Pedido} */
     const pedido = {
         numero: numero,
         codigoOrden: 'ORDER' + numero,
         fecha: new Date().toISOString(),
         cliente: cliente,
         items: items,
-        total: calcularTotal(items),
+        subtotal: subtotal,
+        descuento: descuento,
+        cupon: descuento > 0 ? cupon : '',
+        total: total,
         estado: 'error',
         motivo: ''
     }
@@ -208,7 +269,7 @@ export function procesarPago(cliente) {
         pedido.motivo = 'El carrito está vacío.'
     } else if (sinStock) {
         pedido.motivo = `No hay stock suficiente de "${sinStock.nombre}".`
-    } else if (Math.random() < PROBABILIDAD_ERROR_PAGO) {
+    } else if (!aprobado) {
         pedido.motivo = 'El medio de pago rechazó la transacción.'
     }
 
@@ -225,7 +286,9 @@ export function procesarPago(cliente) {
             correo: cliente.correo,
             nombre: `${cliente.nombre} ${cliente.apellidos}`,
             direccion: direccion,
-            items: items.map(i => ({ id: i.id, nombre: i.nombre, precio: i.precio, cantidad: i.cantidad }))
+            items: items.map(i => ({ id: i.id, nombre: i.nombre, precio: i.precio, cantidad: i.cantidad })),
+            descuento: pedido.descuento,
+            cupon: pedido.cupon
         })
 
         // Descuenta lo vendido del stock

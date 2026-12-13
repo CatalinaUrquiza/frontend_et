@@ -1,9 +1,12 @@
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import CampoFormulario from '../componentes/moleculas/CampoFormulario'
 import CampoTexto from '../componentes/moleculas/CampoTexto'
 import CamposRegionComuna from '../componentes/moleculas/CamposRegionComuna'
+import DetalleDescuento from '../componentes/moleculas/DetalleDescuento'
+import ResultadoPago from '../componentes/moleculas/ResultadoPago'
 import useFormulario from '../hooks/useFormulario'
-import { obtenerCarrito, calcularTotal, datosClienteInicial, validarCliente, procesarPago } from '../utils/carrito'
+import { obtenerCarrito, calcularResumen, datosClienteInicial, validarCliente, procesarPago } from '../utils/carrito'
 import type { ItemCarrito, DatosCliente } from '../utils/tipos'
 
 function Checkout() {
@@ -12,14 +15,17 @@ function Checkout() {
 
     // Productos que se van a comprar
     const carrito: ItemCarrito[] = obtenerCarrito()
-    const total = calcularTotal(carrito)
+    const { subtotal, descuento, cupon, total } = calcularResumen(carrito)
+
+    // Respuesta simulada del banco
+    const [aprobado, setAprobado] = useState(true)
 
     // Si hay sesión iniciada, los datos del cliente vienen completos
     const { valores: cliente, campo, cambiar, enviar } = useFormulario<DatosCliente>(datosClienteInicial, validarCliente)
 
     // Simula el pago y muestra la pantalla según el resultado
     const pagar = () => {
-        const pedido = procesarPago(cliente)
+        const pedido = procesarPago(cliente, aprobado)
         navigate(pedido.estado === "exitoso" ? "/pago-correcto" : "/pago-error")
     }
 
@@ -78,6 +84,9 @@ function Checkout() {
                                     ))}
                                 </tbody>
                             </table>
+                            <div className="text-end">
+                                <DetalleDescuento subtotal={subtotal} descuento={descuento} cupon={cupon} />
+                            </div>
                         </div>
 
                         {/* DATOS DEL CLIENTE */}
@@ -148,6 +157,8 @@ function Checkout() {
                             placeholder="Ej: Entre calles, color del edificio, no tiene timbre."
                             {...campo("indicaciones")}
                         />
+
+                        <ResultadoPago aprobado={aprobado} alCambiar={setAprobado} />
 
                         <div className="d-flex justify-content-between flex-wrap gap-2">
                             <Link to="/carrito" className="btn btn-outline-secondary">Volver al carrito</Link>

@@ -1,3 +1,4 @@
+import DetalleDescuento from '../moleculas/DetalleDescuento'
 import type { Pedido } from '../../utils/tipos'
 
 interface DetallePedidoProps {
@@ -19,7 +20,7 @@ function CampoLectura({ etiqueta, valor }: { etiqueta: string; valor: string }) 
 // Se usa tanto en "Pago correcto" como en "Pago con error".
 function DetallePedido({ pedido, etiquetaTotal }: DetallePedidoProps) {
 
-    const { cliente, items, total } = pedido
+    const { cliente, items, subtotal = 0, descuento = 0, cupon = "", total } = pedido
 
     return (
         <>
@@ -69,6 +70,7 @@ function DetallePedido({ pedido, etiquetaTotal }: DetallePedidoProps) {
             </div>
 
             <div className="text-center bg-white rounded shadow-sm border p-3 mb-3">
+                <DetalleDescuento subtotal={subtotal} descuento={descuento} cupon={cupon} />
                 <p className="h5 fw-bold m-0">{etiquetaTotal}: ${total.toLocaleString('es-CL')}</p>
             </div>
         </>

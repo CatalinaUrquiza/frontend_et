@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import CardCarrito from '../componentes/moleculas/CardCarrito'
 import ResumenCarrito from '../componentes/moleculas/ResumenCarrito'
-import { obtenerCarrito, cambiarCantidad, quitarProducto, vaciarCarrito, calcularTotal } from '../utils/carrito'
+import { obtenerCarrito, cambiarCantidad, quitarProducto, vaciarCarrito, calcularResumen, suscribirCarrito } from '../utils/carrito'
 import type { ItemCarrito } from '../utils/tipos'
 
 function Carrito() {
@@ -12,8 +12,13 @@ function Carrito() {
     // Carga el carrito desde la memoria del navegador
     const [carrito, setCarrito] = useState<ItemCarrito[]>(obtenerCarrito)
 
-    // Calcula el total
-    const total = calcularTotal(carrito)
+    // Vuelve a leerlo cuando cambia el carrito o el cupón
+    useEffect(() => {
+        return suscribirCarrito(() => setCarrito(obtenerCarrito()))
+    }, [])
+
+    // Calcula el subtotal, el descuento y el total
+    const resumen = calcularResumen(carrito)
 
     // Vacía todo el carrito (pide confirmación)
     const limpiar = () => {
@@ -71,7 +76,7 @@ function Carrito() {
 
                 {/* COLUMNA DERECHA: RESUMEN Y PAGO */}
                 <aside className="col-lg-4" aria-label="Resumen de la compra">
-                    <ResumenCarrito total={total} alPagar={comprar} alLimpiar={limpiar} />
+                    <ResumenCarrito resumen={resumen} alPagar={comprar} alLimpiar={limpiar} />
                 </aside>
 
             </div>

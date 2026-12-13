@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
+import ResultadoPago from '../componentes/moleculas/ResultadoPago'
 import DetallePedido from '../componentes/organismos/DetallePedido'
 import { obtenerUltimoPedido, procesarPago } from '../utils/carrito'
+import { mostrarAviso } from '../utils/avisos'
 import type { Pedido } from '../utils/tipos'
 
 function PagoError() {
@@ -10,6 +12,9 @@ function PagoError() {
 
     const [pedido, setPedido] = useState<Pedido | null>(obtenerUltimoPedido)
 
+    // Respuesta simulada del banco para el nuevo intento
+    const [aprobado, setAprobado] = useState(true)
+
     // Esta pantalla solo se muestra después de un pago fallido
     if (!pedido || pedido.estado !== "error") {
         return <Navigate to="/" replace />
@@ -17,12 +22,13 @@ function PagoError() {
 
     // Vuelve a intentar el pago con los mismos datos
     const reintentar = () => {
-        const nuevo: Pedido = procesarPago(pedido.cliente)
+        const nuevo: Pedido = procesarPago(pedido.cliente, aprobado)
 
         if (nuevo.estado === "exitoso") {
             navigate("/pago-correcto")
         } else {
             setPedido(nuevo)
+            mostrarAviso(nuevo.motivo, false)
         }
     }
 
@@ -40,6 +46,8 @@ function PagoError() {
                         <small className="text-muted d-block mb-3">
                             {pedido.motivo} Tu carrito sigue guardado.
                         </small>
+
+                        <ResultadoPago aprobado={aprobado} alCambiar={setAprobado} />
 
                         <div className="text-center mb-2 d-print-none">
                             <button className="btn btn-success btn-lg" onClick={reintentar}>

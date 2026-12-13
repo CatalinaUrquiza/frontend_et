@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { obtenerCarrito, calcularTotal, suscribirCarrito } from '../../utils/carrito'
+import { calcularResumen, suscribirCarrito } from '../../utils/carrito'
 import { obtenerSesion, cerrarSesion, rutaInicio } from '../../utils/sesion'
 
 const enlaces = [
@@ -21,10 +21,10 @@ function Navbar() {
     const cerrarMenu = () => setAbierto(false)
 
     // Total del carrito; se actualiza solo cuando se añade, quita o cambia un producto
-    const [total, setTotal] = useState(() => calcularTotal(obtenerCarrito()))
+    const [total, setTotal] = useState(() => calcularResumen().total)
 
     useEffect(() => {
-        return suscribirCarrito(() => setTotal(calcularTotal(obtenerCarrito())))
+        return suscribirCarrito(() => setTotal(calcularResumen().total))
     }, [])
 
     // Quién tiene la sesión iniciada (se vuelve a leer cada vez que cambia la página)

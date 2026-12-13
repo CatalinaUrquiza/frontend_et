@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { obtenerOrdenes, estadosOrden } from '../../datos/ordenes'
+import { ingresoItem, obtenerOrdenes, estadosOrden } from '../../datos/ordenes'
 import { obtenerProductos } from '../../datos/productos'
 import { obtenerCategorias } from '../../datos/categorias'
 
@@ -90,7 +90,7 @@ function AdminReportes() {
                 vendidos[i.id] = { id: i.id, nombre: i.nombre, cantidad: 0, ingresos: 0 }
             }
             vendidos[i.id].cantidad += i.cantidad
-            vendidos[i.id].ingresos += i.precio * i.cantidad
+            vendidos[i.id].ingresos += ingresoItem(o, i)
         })
     })
     const masVendidos: Vendido[] = Object.values(vendidos)
@@ -105,7 +105,7 @@ function AdminReportes() {
             const idCat = producto ? producto.categoria : "sin-categoria"
             const cat = categorias.find((c: Categoria) => c.id === idCat)
             const nombreCat = cat ? cat.nombre : "Sin categoría"
-            porCategoria[nombreCat] = (porCategoria[nombreCat] ?? 0) + i.precio * i.cantidad
+            porCategoria[nombreCat] = (porCategoria[nombreCat] ?? 0) + ingresoItem(o, i)
         })
     })
     const listaCategorias: [string, number][] = Object.entries(porCategoria)

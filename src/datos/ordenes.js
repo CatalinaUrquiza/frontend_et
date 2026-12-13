@@ -12,6 +12,18 @@ export function obtenerOrden(numero) {
     return obtenerOrdenes().find(o => o.numero === numero)
 }
 
+function sumarItems(items) {
+    return items.reduce((suma, i) => suma + i.precio * i.cantidad, 0)
+}
+
+// Lo que se pagó por un producto de la orden, con el descuento del cupón repartido
+// en proporción. Así los reportes por producto y categoría suman lo realmente vendido.
+export function ingresoItem(orden, item) {
+    const subtotal = sumarItems(orden.items)
+    const bruto = item.precio * item.cantidad
+    return subtotal === 0 ? 0 : Math.round(bruto * orden.total / subtotal)
+}
+
 // Número que tendrá la próxima orden (empieza en 1001)
 export function proximoNumeroOrden() {
     const ordenes = obtenerOrdenes()
@@ -19,10 +31,13 @@ export function proximoNumeroOrden() {
 }
 
 // Se llama al finalizar la compra
-// datos = { correo, nombre, direccion, items: [{ id, nombre, precio, cantidad }] }
+// datos = { correo, nombre, direccion, items: [{ id, nombre, precio, cantidad }], descuento, cupon }
 export function crearOrden(datos) {
     const ordenes = obtenerOrdenes()
     const numero = proximoNumeroOrden()
+
+    const subtotal = sumarItems(datos.items)
+    const descuento = datos.descuento || 0
 
     const orden = {
         numero,
@@ -31,7 +46,9 @@ export function crearOrden(datos) {
         nombre: datos.nombre,
         direccion: datos.direccion || '',
         items: datos.items,
-        total: datos.items.reduce((suma, i) => suma + i.precio * i.cantidad, 0),
+        descuento,
+        cupon: datos.cupon || '',
+        total: subtotal - descuento,
         estado: 'Pendiente'
     }
 
