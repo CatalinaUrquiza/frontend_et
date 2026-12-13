@@ -31,18 +31,27 @@ function DetallePedido({ pedido, etiquetaTotal }: DetallePedidoProps) {
                 <div className="col-md-4"><CampoLectura etiqueta="Correo" valor={cliente.correo} /></div>
             </div>
 
-            <h2 className="h5 titulo-seccion fw-bold mt-2">Dirección de entrega de los productos</h2>
-            <div className="row">
-                <div className="col-md-6"><CampoLectura etiqueta="Calle" valor={cliente.calle} /></div>
-                <div className="col-md-6"><CampoLectura etiqueta="Departamento (opcional)" valor={cliente.departamento} /></div>
-                <div className="col-md-6"><CampoLectura etiqueta="Región" valor={cliente.region} /></div>
-                <div className="col-md-6"><CampoLectura etiqueta="Comuna" valor={cliente.comuna} /></div>
-            </div>
+            {cliente.entrega === 'retiro' ? (
+                <>
+                    <h2 className="h5 titulo-seccion fw-bold mt-2">Retiro en tienda</h2>
+                    <p>Retira tu compra en nuestra tienda de La Serena, Región de Coquimbo.</p>
+                </>
+            ) : (
+                <>
+                    <h2 className="h5 titulo-seccion fw-bold mt-2">Dirección de entrega de los productos</h2>
+                    <div className="row">
+                        <div className="col-md-6"><CampoLectura etiqueta="Calle" valor={cliente.calle} /></div>
+                        <div className="col-md-6"><CampoLectura etiqueta="Departamento (opcional)" valor={cliente.departamento} /></div>
+                        <div className="col-md-6"><CampoLectura etiqueta="Región" valor={cliente.region} /></div>
+                        <div className="col-md-6"><CampoLectura etiqueta="Comuna" valor={cliente.comuna} /></div>
+                    </div>
 
-            <div className="mb-3">
-                <label className="form-label">Indicaciones para la entrega (opcional)</label>
-                <textarea className="form-control bg-light" rows={2} value={cliente.indicaciones} readOnly />
-            </div>
+                    <div className="mb-3">
+                        <label className="form-label">Indicaciones para la entrega (opcional)</label>
+                        <textarea className="form-control bg-light" rows={2} value={cliente.indicaciones} readOnly />
+                    </div>
+                </>
+            )}
 
             <div className="table-responsive">
                 <table className="table align-middle">

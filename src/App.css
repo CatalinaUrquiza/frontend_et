@@ -300,6 +300,10 @@ h2 {
     object-fit: contain;
 }
 
+.opcion-entrega {
+    cursor: pointer;
+}
+
 /* ===== Botón "Panel admin" de la Navbar ===== */
 .btn.btn-panel {
     background-color: #f26b1d;

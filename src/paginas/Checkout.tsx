@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import CampoFormulario from '../componentes/moleculas/CampoFormulario'
 import CampoTexto from '../componentes/moleculas/CampoTexto'
 import CamposRegionComuna from '../componentes/moleculas/CamposRegionComuna'
+import OpcionesEntrega from '../componentes/moleculas/OpcionesEntrega'
 import DetalleDescuento from '../componentes/moleculas/DetalleDescuento'
 import ResultadoPago from '../componentes/moleculas/ResultadoPago'
 import useFormulario from '../hooks/useFormulario'
@@ -122,41 +123,48 @@ function Checkout() {
                             </div>
                         </div>
 
-                        {/* DIRECCIÓN DE ENTREGA */}
-                        <h2 className="h5 titulo-seccion fw-bold mt-2">Dirección de entrega de los productos</h2>
-                        <small className="text-muted d-block mb-3">Ingrese la dirección de forma detallada</small>
+                        {/* ENTREGA */}
+                        <OpcionesEntrega valor={cliente.entrega} alCambiar={(entrega) => cambiar({ entrega })} />
 
-                        <div className="row">
-                            <div className="col-md-6">
-                                <CampoFormulario
-                                    etiqueta="Calle *"
-                                    tipo="text"
-                                    autoCompletar="street-address"
-                                    {...campo("calle")}
+                        {/* La dirección solo se pide si hay que despachar */}
+                        {cliente.entrega === 'despacho' && (
+                            <>
+                                <h2 className="h5 titulo-seccion fw-bold mt-2">Dirección de entrega de los productos</h2>
+                                <small className="text-muted d-block mb-3">Ingrese la dirección de forma detallada</small>
+
+                                <div className="row">
+                                    <div className="col-md-6">
+                                        <CampoFormulario
+                                            etiqueta="Calle *"
+                                            tipo="text"
+                                            autoCompletar="street-address"
+                                            {...campo("calle")}
+                                        />
+                                    </div>
+                                    <div className="col-md-6">
+                                        <CampoFormulario
+                                            etiqueta="Departamento (opcional)"
+                                            tipo="text"
+                                            autoCompletar="address-line2"
+                                            {...campo("departamento")}
+                                        />
+                                    </div>
+                                </div>
+
+                                <CamposRegionComuna
+                                    region={campo("region")}
+                                    comuna={campo("comuna")}
+                                    alCambiarRegion={(region) => cambiar({ region, comuna: "" })}
                                 />
-                            </div>
-                            <div className="col-md-6">
-                                <CampoFormulario
-                                    etiqueta="Departamento (opcional)"
-                                    tipo="text"
-                                    autoCompletar="address-line2"
-                                    {...campo("departamento")}
+
+                                <CampoTexto
+                                    etiqueta="Indicaciones para la entrega (opcional)"
+                                    maximo={300}
+                                    placeholder="Ej: Entre calles, color del edificio, no tiene timbre."
+                                    {...campo("indicaciones")}
                                 />
-                            </div>
-                        </div>
-
-                        <CamposRegionComuna
-                            region={campo("region")}
-                            comuna={campo("comuna")}
-                            alCambiarRegion={(region) => cambiar({ region, comuna: "" })}
-                        />
-
-                        <CampoTexto
-                            etiqueta="Indicaciones para la entrega (opcional)"
-                            maximo={300}
-                            placeholder="Ej: Entre calles, color del edificio, no tiene timbre."
-                            {...campo("indicaciones")}
-                        />
+                            </>
+                        )}
 
                         <ResultadoPago aprobado={aprobado} alCambiar={setAprobado} />
 

@@ -31,7 +31,7 @@ export function proximoNumeroOrden() {
 }
 
 // Se llama al finalizar la compra
-// datos = { correo, nombre, direccion, items: [{ id, nombre, precio, cantidad }], descuento, cupon }
+// datos = { correo, nombre, entrega, direccion, items: [{ id, nombre, precio, cantidad }], descuento, cupon }
 export function crearOrden(datos) {
     const ordenes = obtenerOrdenes()
     const numero = proximoNumeroOrden()
@@ -44,6 +44,7 @@ export function crearOrden(datos) {
         fecha: new Date().toISOString(),
         correo: datos.correo,
         nombre: datos.nombre,
+        entrega: datos.entrega || 'despacho',
         direccion: datos.direccion || '',
         items: datos.items,
         descuento,

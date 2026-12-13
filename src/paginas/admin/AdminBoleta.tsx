@@ -48,6 +48,9 @@ function AdminBoleta() {
 
                     <p className="mb-1"><strong>Cliente:</strong> {orden.nombre || "—"}</p>
                     <p className="mb-1"><strong>Correo:</strong> {orden.correo}</p>
+                    <p className="mb-1">
+                        <strong>Entrega:</strong> {orden.entrega === 'retiro' ? "Retiro en tienda" : `Despacho a ${orden.direccion || "domicilio"}`}
+                    </p>
                     <p className="mb-4"><strong>Estado:</strong> {orden.estado}</p>
 
                     <table className="table">

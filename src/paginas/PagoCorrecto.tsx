@@ -12,11 +12,6 @@ function PagoCorrecto() {
         return <Navigate to="/" replace />
     }
 
-    // Simulación: no hay servidor de correo
-    const enviarBoleta = () => {
-        alert(`Boleta enviada a ${pedido.cliente.correo}`)
-    }
-
     return (
         <section className="container my-5">
             <div className="row justify-content-center">
@@ -30,16 +25,17 @@ function PagoCorrecto() {
                             <i className="bi bi-check-circle me-2"></i>
                             Se ha realizado la compra. nro #{pedido.numero}
                         </h1>
-                        <small className="text-muted">Gracias por tu compra, te enviaremos tus productos a la dirección indicada.</small>
+                        <small className="text-muted">
+                            {pedido.cliente.entrega === 'retiro'
+                                ? "Gracias por tu compra, puedes retirarla en nuestra tienda."
+                                : "Gracias por tu compra, te enviaremos tus productos a la dirección indicada."}
+                        </small>
 
                         <DetallePedido pedido={pedido} etiquetaTotal="Total pagado" />
 
                         <div className="d-flex justify-content-center gap-2 flex-wrap d-print-none">
                             <button className="btn btn-danger" onClick={() => window.print()}>
                                 Imprimir boleta en PDF
-                            </button>
-                            <button className="btn btn-success" onClick={enviarBoleta}>
-                                Enviar boleta por email
                             </button>
                             <Link to="/productos" className="btn btn-outline-dark">
                                 Seguir comprando

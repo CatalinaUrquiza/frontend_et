@@ -200,6 +200,7 @@ export function datosClienteInicial() {
         nombre: usuario?.nombre ?? '',
         apellidos: usuario?.apellidos ?? '',
         correo: usuario?.correo ?? '',
+        entrega: 'despacho',
         calle: usuario?.direccion ?? '',
         departamento: '',
         region: usuario?.region ?? '',
@@ -216,12 +217,19 @@ export function validarCliente(c) {
     if (c.apellidos.trim() === '') errores.apellidos = 'Debe ingresar sus apellidos'
     if (c.correo.trim() === '') errores.correo = 'Debe ingresar su correo'
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.correo)) errores.correo = 'El correo no es válido'
-    if (c.calle.trim() === '') errores.calle = 'Debe ingresar la calle'
-    if (c.region === '') errores.region = 'Debe seleccionar una región'
-    if (c.comuna === '') errores.comuna = 'Debe seleccionar una comuna'
 
     // Largos máximos, los mismos que pide el anexo para los datos del usuario
-    const maximos = { nombre: 50, apellidos: 100, correo: 100, calle: 300, indicaciones: 300 }
+    const maximos = { nombre: 50, apellidos: 100, correo: 100 }
+
+    // La dirección solo se revisa si hay que despachar
+    if (c.entrega === 'despacho') {
+        if (c.calle.trim() === '') errores.calle = 'Debe ingresar la calle'
+        if (c.region === '') errores.region = 'Debe seleccionar una región'
+        if (c.comuna === '') errores.comuna = 'Debe seleccionar una comuna'
+        maximos.calle = 300
+        maximos.indicaciones = 300
+    }
+
     Object.entries(maximos).forEach(([campo, maximo]) => {
         if (c[campo].length > maximo) errores[campo] = `Máximo ${maximo} caracteres`
     })
@@ -274,7 +282,8 @@ export function procesarPago(cliente, aprobado) {
     }
 
     if (pedido.motivo === '') {
-        const direccion = [
+        // Si se retira en tienda, la orden no lleva dirección
+        const direccion = cliente.entrega === 'retiro' ? '' : [
             cliente.calle,
             cliente.departamento ? `Depto ${cliente.departamento}` : '',
             cliente.comuna,
@@ -285,6 +294,7 @@ export function procesarPago(cliente, aprobado) {
         const orden = crearOrden({
             correo: cliente.correo,
             nombre: `${cliente.nombre} ${cliente.apellidos}`,
+            entrega: cliente.entrega,
             direccion: direccion,
             items: items.map(i => ({ id: i.id, nombre: i.nombre, precio: i.precio, cantidad: i.cantidad })),
             descuento: pedido.descuento,

@@ -13,6 +13,7 @@ export interface DatosCliente {
     nombre: string;
     apellidos: string;
     correo: string;
+    entrega: string;           // 'despacho' o 'retiro' (ver datos/entregas.js)
     calle: string;
     departamento: string;
     region: string;
@@ -139,6 +140,8 @@ export interface Orden {
     fecha: string;
     correo: string;
     nombre?: string;
+    entrega?: string;
+    direccion?: string;        // vacía si se retira en tienda
     items: ItemOrden[];
     descuento?: number;
     cupon?: string;
