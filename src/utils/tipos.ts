@@ -49,7 +49,7 @@ export interface Producto {
     nombre: string;
     descripcion?: string;
     precio: number;
-    precioOferta?: number;     // solo si está en oferta
+    precioOferta?: number | null; // la API devuelve null cuando no hay oferta
     marca: string;
     categoria: string;
     subcategoria: string;

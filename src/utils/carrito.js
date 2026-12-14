@@ -17,7 +17,24 @@ const EVENTO = 'carrito-actualizado'
 export function obtenerCarrito() {
     try {
         const guardado = localStorage.getItem(CLAVE_CARRITO)
-        return guardado ? JSON.parse(guardado) : []
+        const carrito = guardado ? JSON.parse(guardado) : []
+        let reparado = false
+        const normalizado = carrito.map(item => {
+            if (typeof item.precio === 'number' && Number.isFinite(item.precio)) return item
+
+            const producto = typeof item.id === 'string' ? obtenerProducto(item.id) : null
+            const precio = typeof item.precioOriginal === 'number'
+                ? item.precioOriginal
+                : producto?.precio
+
+            if (typeof precio !== 'number' || !Number.isFinite(precio)) return item
+
+            reparado = true
+            return { ...item, precio, precioOriginal: undefined }
+        })
+
+        if (reparado) localStorage.setItem(CLAVE_CARRITO, JSON.stringify(normalizado))
+        return normalizado
     } catch {
         return []
     }
@@ -73,7 +90,8 @@ export function agregarProducto(producto, cantidad = 1) {
     if (existente) {
         existente.cantidad += cantidad
     } else {
-        const enOferta = producto.precioOferta !== undefined && producto.precioOferta < producto.precio
+        const enOferta = typeof producto.precioOferta === 'number'
+            && producto.precioOferta < producto.precio
         carrito.push({
             id: producto.id,
             nombre: producto.nombre,
