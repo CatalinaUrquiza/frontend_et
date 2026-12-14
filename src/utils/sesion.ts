@@ -85,6 +85,12 @@ export function iniciarSesion(respuesta: RespuestaAutenticacion): UsuarioSesion 
     return sesion;
 }
 
+// Después de editar el perfil: cambian los datos, pero se conservan los tokens
+export function actualizarSesion(usuario: UsuarioAutenticadoApi): void {
+    const sesion = obtenerSesion();
+    if (sesion) localStorage.setItem(CLAVE_SESION, JSON.stringify({ ...sesion, ...usuario }));
+}
+
 export function cerrarSesion(): void {
     localStorage.removeItem(CLAVE_SESION);
 }

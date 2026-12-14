@@ -4,21 +4,22 @@ import CampoFormulario from '../../componentes/moleculas/CampoFormulario'
 import Alerta from '../../componentes/atomos/Alerta'
 import useFormulario from '../../hooks/useFormulario'
 import { validarPerfil } from '../../utils/validaciones'
-import { buscarUsuario, actualizarUsuario, esDePrueba } from '../../datos/usuarios'
+import { cambiarMiClaveApi, cambiarMiNombreApi, mensajeDeError } from '../../utils/api'
+import { actualizarSesion, obtenerSesion } from '../../utils/sesion'
 
 function AdminPerfil() {
 
     // Quién tiene la sesión iniciada
-    const guardado = localStorage.getItem('usuarioActivo')
-    const activo = guardado ? JSON.parse(guardado) : null
+    const activo = obtenerSesion()
 
     const { valores, campo, enviar, reiniciar } = useFormulario(
-        { nombre: (activo?.nombre ?? "") as string, claveActual: "", clave: "", confirmarClave: "" },
+        { nombre: activo?.nombre ?? "", claveActual: "", clave: "", confirmarClave: "" },
         validarPerfil
     )
 
     const [aviso, setAviso] = useState("")
     const [error, setError] = useState("")
+    const [guardando, setGuardando] = useState(false)
 
     if (!activo) {
         return (
@@ -30,47 +31,30 @@ function AdminPerfil() {
         )
     }
 
-    // Los usuarios de prueba vienen predefinidos y no se editan
-    if (esDePrueba(activo.correo)) {
-        return (
-            <div className="row justify-content-center">
-                <div className="col-12 col-lg-6">
-                    <h1 className="mb-4">Mi perfil</h1>
-                    <div className="card shadow-sm p-4">
-                        <p className="mb-1"><strong>Nombre:</strong> {activo.nombre || "—"}</p>
-                        <p className="mb-1"><strong>Correo:</strong> {activo.correo}</p>
-                        <p className="mb-3"><strong>Rol:</strong> {activo.rol}</p>
-                        <p className="text-muted small mb-0">
-                            Esta es una cuenta de prueba predefinida y sus datos no se pueden editar.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        )
-    }
-
-    const guardar = () => {
+    const guardar = async () => {
         setAviso("")
         setError("")
+        setGuardando(true)
 
-        const datos: { nombre: string, clave?: string } = { nombre: valores.nombre.trim() }
-
-        // Solo se cambia la contraseña si escribió una nueva
-        if (valores.clave !== "") {
-            if (buscarUsuario(activo.correo)?.clave !== valores.claveActual) {
-                setError("La contraseña actual no es correcta")
-                return
+        try {
+            // Solo se cambia la contraseña si escribió una nueva. Va primero: si la actual
+            // no es correcta, el backend la rechaza y no se guarda nada.
+            if (valores.clave !== "") {
+                await cambiarMiClaveApi(valores.claveActual, valores.clave)
             }
-            datos.clave = valores.clave
+
+            const usuario = await cambiarMiNombreApi(valores.nombre.trim())
+
+            // Se actualiza también la sesión, para que el menú muestre el nombre nuevo
+            actualizarSesion(usuario)
+
+            reiniciar({ nombre: usuario.nombre, claveActual: "", clave: "", confirmarClave: "" })
+            setAviso("Perfil actualizado")
+        } catch (fallo) {
+            setError(mensajeDeError(fallo))
+        } finally {
+            setGuardando(false)
         }
-
-        actualizarUsuario(activo.correo, datos)
-
-        // Se actualiza también la sesión para que la barra superior muestre el nombre nuevo
-        localStorage.setItem('usuarioActivo', JSON.stringify({ ...activo, ...datos }))
-
-        reiniciar({ nombre: datos.nombre, claveActual: "", clave: "", confirmarClave: "" })
-        setAviso("Perfil actualizado")
     }
 
     return (
@@ -100,7 +84,9 @@ function AdminPerfil() {
                         <CampoFormulario etiqueta="Repetir nueva contraseña" tipo="password" autoCompletar="new-password" {...campo("confirmarClave")} />
 
                         <div className="d-flex gap-2">
-                            <button type="submit" className="btn btn-dark">Guardar cambios</button>
+                            <button type="submit" className="btn btn-dark" disabled={guardando}>
+                                {guardando ? "Guardando..." : "Guardar cambios"}
+                            </button>
                             <Link to="/admin" className="btn btn-outline-secondary">Cancelar</Link>
                         </div>
 

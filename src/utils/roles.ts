@@ -10,6 +10,9 @@ const rolesHaciaBackend: Record<string, string> = {
     Cliente: "CLIENTE"
 };
 
+// Nombres que se muestran en los formularios
+export const roles = Object.keys(rolesHaciaBackend);
+
 export function rolDesdeBackend(rol: string): string {
     const traducido = rolesDesdeBackend[rol];
     if (!traducido) throw new Error(`El backend devolvió un rol desconocido: ${rol}`);

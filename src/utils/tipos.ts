@@ -7,6 +7,7 @@ export interface ItemCarrito {
     precioOriginal?: number;   // precio sin oferta (solo si hay oferta)
     cantidad: number;
     imagen: string;
+    stock?: number;            // disponible al añadirlo; al pagar lo revisa el backend
 }
 
 export interface DatosCliente {
@@ -52,6 +53,7 @@ export interface Producto {
     precioOferta?: number | null; // la API devuelve null cuando no hay oferta
     marca: string;
     categoria: string;
+    categoriaNombre?: string;  // lo agrega la API
     subcategoria: string;
     unidad: string;
     imagen: string;
@@ -94,19 +96,6 @@ export interface Desarrollador {
 }
 
 // Tipos de los datos del panel de administración
-
-export interface Usuario {
-    correo: string;
-    clave: string;
-    rol: string;
-    nombre?: string;
-    run?: string;
-    apellidos?: string;
-    fechaNacimiento?: string;
-    region?: string;
-    comuna?: string;
-    direccion?: string;
-}
 
 // Campos del formulario de registro y de usuarios (todo es texto mientras se escribe)
 export interface DatosUsuario {

@@ -1,7 +1,9 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { obtenerProductos, eliminarProducto } from '../../datos/productos'
-import { precioFinal } from '../../utils/catalogo'
+import Alerta from '../../componentes/atomos/Alerta'
+import useApiData from '../../hooks/useApiData'
+import { eliminarProductoApi, mensajeDeError, obtenerProductosApi } from '../../utils/api'
+import { mostrarAviso } from '../../utils/avisos'
+import { esCritico, precioFinal } from '../../utils/catalogo'
 import { esAdministrador } from '../../utils/sesion'
 import type { Producto } from '../../utils/tipos'
 
@@ -16,21 +18,24 @@ type Props = {
 
 function AdminProductos({ soloCriticos = false }: Props) {
 
-    const [productos, setProductos] = useState<Producto[]>(obtenerProductos())
+    const { datos: productos, cargando, error, recargar } =
+        useApiData<Producto[]>(obtenerProductosApi, [])
 
     // El vendedor ve la lista, pero no puede modificarla
     const puedeEditar = esAdministrador()
-
-    const esCritico = (p: Producto) => p.stockCritico !== undefined && p.stock <= p.stockCritico
 
     const lista = soloCriticos
         ? productos.filter(esCritico)
         : productos
 
-    const eliminar = (id: string) => {
-        if (confirm(`¿Eliminar el producto ${id}?`)) {
-            eliminarProducto(id)
-            setProductos(obtenerProductos())
+    const eliminar = async (id: string) => {
+        if (!confirm(`¿Eliminar el producto ${id}?`)) return
+
+        try {
+            await eliminarProductoApi(id)
+            recargar()
+        } catch (fallo) {
+            mostrarAviso(mensajeDeError(fallo), false)
         }
     }
 
@@ -41,9 +46,11 @@ function AdminProductos({ soloCriticos = false }: Props) {
                 <div>
                     <h1>{soloCriticos ? "Productos con stock crítico" : "Productos"}</h1>
                     <p className="text-muted mb-0">
-                        {soloCriticos
-                            ? `${lista.length} productos necesitan reposición`
-                            : `${lista.length} productos`}
+                        {cargando
+                            ? "Cargando..."
+                            : soloCriticos
+                                ? `${lista.length} productos necesitan reposición`
+                                : `${lista.length} productos`}
                     </p>
                 </div>
 
@@ -63,6 +70,8 @@ function AdminProductos({ soloCriticos = false }: Props) {
                     )}
                 </div>
             </div>
+
+            <Alerta tipo="danger" mensaje={error} />
 
             <div className="card shadow-sm">
                 <div className="table-responsive">
@@ -113,7 +122,7 @@ function AdminProductos({ soloCriticos = false }: Props) {
                     </table>
                 </div>
 
-                {lista.length === 0 && (
+                {!cargando && !error && lista.length === 0 && (
                     <p className="text-muted text-center py-4 mb-0">
                         {soloCriticos
                             ? "Ningún producto está en stock crítico."

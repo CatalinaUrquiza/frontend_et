@@ -142,8 +142,8 @@ function App() {
 
             <Route path = "usuarios" element = {<AdminUsuarios />} />
             <Route path = "usuarios/nuevo" element = {<AdminUsuarioForm />} />
-            <Route path = "usuarios/editar/:correo" element = {<AdminUsuarioForm />} />
-            <Route path = "usuarios/:correo" element = {<AdminUsuarioDetalle />} />
+            <Route path = "usuarios/editar/:id" element = {<AdminUsuarioForm />} />
+            <Route path = "usuarios/:id" element = {<AdminUsuarioDetalle />} />
 
             <Route path = "categorias" element = {<AdminCategorias />} />
             <Route path = "categorias/nueva" element = {<AdminCategoriaForm />} />

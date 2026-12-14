@@ -1,29 +1,39 @@
 import { useCallback } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Alerta from '../../componentes/atomos/Alerta'
-import { buscarUsuario, esDePrueba } from '../../datos/usuarios'
-import { obtenerBoletasClienteApi, type BoletaApi } from '../../utils/api'
+import { obtenerBoletasClienteApi, obtenerUsuarioApi, type BoletaApi } from '../../utils/api'
 import useApiData from '../../hooks/useApiData'
+import type { UsuarioAutenticadoApi } from '../../utils/sesion'
 import type { Orden } from '../../utils/tipos'
 
 function AdminUsuarioDetalle() {
 
-    const { correo } = useParams()
-    const usuario = buscarUsuario(correo)
-    const consultarCompras = useCallback(
-        () => correo ? obtenerBoletasClienteApi(correo) : Promise.resolve<BoletaApi[]>([]),
-        [correo]
-    )
-    const { datos: boletas, cargando, error } = useApiData<BoletaApi[]>(consultarCompras, [])
+    const { id = "" } = useParams()
+    const consultar = useCallback(() => obtenerUsuarioApi(id), [id])
+    const { datos: usuario, cargando, error } = useApiData<UsuarioAutenticadoApi | null>(consultar, null)
+
+    if (cargando) return <p role="status">Cargando usuario...</p>
 
     if (!usuario) {
         return (
             <div>
                 <h1>Usuario no encontrado</h1>
+                <Alerta tipo="danger" mensaje={error} />
                 <Link to="/admin/usuarios" className="btn btn-outline-dark mt-3">Volver</Link>
             </div>
         )
     }
+
+    return <FichaUsuario usuario={usuario} />
+}
+
+// Se separa porque las compras se buscan con el correo, que se conoce recién
+// cuando llega el usuario.
+function FichaUsuario({ usuario }: { usuario: UsuarioAutenticadoApi }) {
+
+    const { correo } = usuario
+    const consultarCompras = useCallback(() => obtenerBoletasClienteApi(correo), [correo])
+    const { datos: boletas, cargando, error } = useApiData<BoletaApi[]>(consultarCompras, [])
 
     // Historial: las órdenes hechas con el correo de este usuario
     const compras: Orden[] = boletas
@@ -41,11 +51,7 @@ function AdminUsuarioDetalle() {
                 </div>
                 <div className="d-flex gap-2">
                     <Link to="/admin/usuarios" className="btn btn-outline-secondary">← Volver</Link>
-                    {!esDePrueba(usuario.correo) && (
-                        <Link to={`/admin/usuarios/editar/${encodeURIComponent(usuario.correo)}`} className="btn btn-dark">
-                            Editar
-                        </Link>
-                    )}
+                    <Link to={`/admin/usuarios/editar/${usuario.id}`} className="btn btn-dark">Editar</Link>
                 </div>
             </div>
 
@@ -62,9 +68,6 @@ function AdminUsuarioDetalle() {
                             <p className="mb-1"><strong>RUN:</strong> {usuario.run || "—"}</p>
                             <p className="mb-1"><strong>Dirección:</strong> {[usuario.direccion, usuario.comuna, usuario.region].filter(Boolean).join(", ") || "—"}</p>
                             <p className="mb-0"><strong>Rol:</strong> {usuario.rol}</p>
-                            {esDePrueba(usuario.correo) && (
-                                <p className="text-muted small mt-3 mb-0">Usuario de prueba predefinido.</p>
-                            )}
                         </div>
                     </div>
                 </div>

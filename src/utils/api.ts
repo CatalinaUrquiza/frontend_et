@@ -1,6 +1,7 @@
 import { cerrarSesion, iniciarSesion, obtenerSesion } from "./sesion";
-import type { RespuestaAutenticacion } from "./sesion";
-import type { Categoria, DatosCliente, ItemCarrito, ItemOrden, Orden, Producto } from "./tipos";
+import type { RespuestaAutenticacion, UsuarioAutenticadoApi } from "./sesion";
+import { rolDesdeBackend, rolHaciaBackend } from "./roles";
+import type { Categoria, DatosCliente, DatosUsuario, ItemCarrito, ItemOrden, Orden, Producto } from "./tipos";
 
 interface PeticionMensajeContacto {
     nombre: string;
@@ -70,6 +71,16 @@ export class ErrorApi extends Error {
         this.status = detalles.status;
         this.errores = detalles.errores;
     }
+}
+
+// Texto para mostrarle al usuario cuando falla una petición. Si el backend indicó
+// qué campos están mal, se muestran esos mensajes; si no, el mensaje general.
+export function mensajeDeError(fallo: unknown): string {
+    if (!(fallo instanceof ErrorApi)) {
+        return "No se pudo conectar con el servidor. Verifica que los servicios estén iniciados.";
+    }
+    const porCampo = Object.values(fallo.errores);
+    return porCampo.length > 0 ? porCampo.join(". ") : fallo.message;
 }
 
 function esObjeto(valor: unknown): valor is Record<string, unknown> {
@@ -179,13 +190,160 @@ export function autenticarUsuario(correo: string, clave: string): Promise<Respue
     );
 }
 
+// ---------- Usuarios ----------
+
+// Datos personales como los recibe el backend. La fecha es opcional: vacía se envía como null.
+function datosPersonales(v: DatosUsuario) {
+    return {
+        run: v.run.trim().toUpperCase(),
+        nombre: v.nombre.trim(),
+        apellidos: v.apellidos.trim(),
+        correo: v.correo.trim(),
+        fechaNacimiento: v.fechaNacimiento || null,
+        region: v.region,
+        comuna: v.comuna,
+        direccion: v.direccion.trim()
+    };
+}
+
+// El backend llama distinto a los roles (ADMIN en vez de Administrador)
+function conRolTraducido(usuario: UsuarioAutenticadoApi): UsuarioAutenticadoApi {
+    return { ...usuario, rol: rolDesdeBackend(usuario.rol) };
+}
+
+// Registro desde la tienda: el backend siempre lo crea como cliente
+export function registrarClienteApi(valores: DatosUsuario): Promise<RespuestaAutenticacion> {
+    return solicitarApi<RespuestaAutenticacion>(
+        `${API_AUTH}/api/v1/auth/registro`,
+        {
+            method: "POST",
+            body: JSON.stringify({ ...datosPersonales(valores), clave: valores.clave })
+        },
+        false
+    );
+}
+
+export async function obtenerUsuariosApi(): Promise<UsuarioAutenticadoApi[]> {
+    const usuarios = await solicitarApi<UsuarioAutenticadoApi[]>(`${API_AUTH}/api/v1/usuarios`);
+    return usuarios.map(conRolTraducido);
+}
+
+export async function obtenerUsuarioApi(id: string): Promise<UsuarioAutenticadoApi> {
+    return conRolTraducido(
+        await solicitarApi<UsuarioAutenticadoApi>(`${API_AUTH}/api/v1/usuarios/${encodeURIComponent(id)}`)
+    );
+}
+
+export function contarUsuariosApi(): Promise<number> {
+    return solicitarApi<number>(`${API_AUTH}/api/v1/usuarios/total`);
+}
+
+// Crea un usuario, o lo edita si se indica su id.
+// Al editar, la clave vacía se envía como null y el backend conserva la actual.
+export function guardarUsuarioApi(valores: DatosUsuario, id?: number): Promise<UsuarioAutenticadoApi> {
+    const direccion = `${API_AUTH}/api/v1/usuarios`;
+    return solicitarApi<UsuarioAutenticadoApi>(id === undefined ? direccion : `${direccion}/${id}`, {
+        method: id === undefined ? "POST" : "PUT",
+        body: JSON.stringify({
+            ...datosPersonales(valores),
+            clave: valores.clave || null,
+            rol: rolHaciaBackend(valores.rol)
+        })
+    });
+}
+
+export function eliminarUsuarioApi(id: number): Promise<void> {
+    return solicitarApi<void>(`${API_AUTH}/api/v1/usuarios/${id}`, { method: "DELETE" });
+}
+
+// ---------- Perfil propio: el backend sabe de quién es por el token ----------
+
+// El backend pide todos los datos personales, así que los que no cambian se envían iguales
+export async function cambiarMiNombreApi(nombre: string): Promise<UsuarioAutenticadoApi> {
+    const actual = await solicitarApi<UsuarioAutenticadoApi>(`${API_AUTH}/api/v1/auth/yo`);
+    const guardado = await solicitarApi<UsuarioAutenticadoApi>(`${API_AUTH}/api/v1/auth/yo`, {
+        method: "PUT",
+        body: JSON.stringify({
+            nombre,
+            apellidos: actual.apellidos,
+            fechaNacimiento: actual.fechaNacimiento,
+            region: actual.region,
+            comuna: actual.comuna,
+            direccion: actual.direccion
+        })
+    });
+    return conRolTraducido(guardado);
+}
+
+export function cambiarMiClaveApi(claveActual: string, claveNueva: string): Promise<void> {
+    return solicitarApi<void>(`${API_AUTH}/api/v1/auth/yo/clave`, {
+        method: "PUT",
+        body: JSON.stringify({ claveActual, claveNueva })
+    });
+}
+
+// ---------- Productos y categorías ----------
+
 export function obtenerProductosApi(): Promise<Producto[]> {
     return solicitarApi<Producto[]>(`${API_CATALOGO}/api/v1/productos`);
+}
+
+export function obtenerProductoApi(id: string): Promise<Producto> {
+    return solicitarApi<Producto>(`${API_CATALOGO}/api/v1/productos/${encodeURIComponent(id)}`);
+}
+
+export function crearProductoApi(producto: Producto): Promise<Producto> {
+    return solicitarApi<Producto>(`${API_CATALOGO}/api/v1/productos`, {
+        method: "POST",
+        body: JSON.stringify(producto)
+    });
+}
+
+export function editarProductoApi(producto: Producto): Promise<Producto> {
+    return solicitarApi<Producto>(
+        `${API_CATALOGO}/api/v1/productos/${encodeURIComponent(producto.id)}`,
+        { method: "PUT", body: JSON.stringify(producto) }
+    );
+}
+
+export function eliminarProductoApi(id: string): Promise<void> {
+    return solicitarApi<void>(
+        `${API_CATALOGO}/api/v1/productos/${encodeURIComponent(id)}`,
+        { method: "DELETE" }
+    );
 }
 
 export function obtenerCategoriasApi(): Promise<Categoria[]> {
     return solicitarApi<Categoria[]>(`${API_CATALOGO}/api/v1/categorias`);
 }
+
+export function obtenerCategoriaApi(id: string): Promise<Categoria> {
+    return solicitarApi<Categoria>(`${API_CATALOGO}/api/v1/categorias/${encodeURIComponent(id)}`);
+}
+
+// Al crear no se envía el identificador: el backend lo arma con el nombre
+export function crearCategoriaApi(nombre: string): Promise<Categoria> {
+    return solicitarApi<Categoria>(`${API_CATALOGO}/api/v1/categorias`, {
+        method: "POST",
+        body: JSON.stringify({ nombre })
+    });
+}
+
+export function editarCategoriaApi(id: string, nombre: string): Promise<Categoria> {
+    return solicitarApi<Categoria>(`${API_CATALOGO}/api/v1/categorias/${encodeURIComponent(id)}`, {
+        method: "PUT",
+        body: JSON.stringify({ nombre })
+    });
+}
+
+export function eliminarCategoriaApi(id: string): Promise<void> {
+    return solicitarApi<void>(
+        `${API_CATALOGO}/api/v1/categorias/${encodeURIComponent(id)}`,
+        { method: "DELETE" }
+    );
+}
+
+// ---------- Compras y boletas ----------
 
 export function revisarCuponApi(codigo: string, items: ItemCarrito[]): Promise<RespuestaCuponApi> {
     return solicitarApi<RespuestaCuponApi>(`${API_ORDENES}/api/v1/compras/cupon`, {

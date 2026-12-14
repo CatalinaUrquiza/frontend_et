@@ -1,18 +1,47 @@
+import { useCallback, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import Alerta from '../../componentes/atomos/Alerta'
 import CampoSelect from '../../componentes/moleculas/CampoSelect'
 import CamposUsuario from '../../componentes/organismos/CamposUsuario'
 import useFormulario from '../../hooks/useFormulario'
-import { buscarUsuario, guardarUsuario, actualizarUsuario, esDePrueba, roles } from '../../datos/usuarios'
+import useApiData from '../../hooks/useApiData'
+import { guardarUsuarioApi, mensajeDeError, obtenerUsuarioApi } from '../../utils/api'
+import { roles } from '../../utils/roles'
+import { actualizarSesion, obtenerSesion, type UsuarioAutenticadoApi } from '../../utils/sesion'
 import { validarClaves, validarDatosUsuario } from '../../utils/validaciones'
-import type { DatosUsuario, Usuario } from '../../utils/tipos'
+import type { DatosUsuario } from '../../utils/tipos'
 
+// Busca los datos y después muestra el formulario, para que parta con los campos llenos
 function AdminUsuarioForm() {
 
-    const navigate = useNavigate()
+    // Si la URL trae un id, estamos editando; si no, creando
+    const { id } = useParams()
+    const consultar = useCallback(
+        () => id ? obtenerUsuarioApi(id) : Promise.resolve(null),
+        [id]
+    )
+    const { datos: usuario, cargando, error } = useApiData<UsuarioAutenticadoApi | null>(consultar, null)
 
-    // Si la URL trae un correo, estamos editando; si no, creando
-    const { correo: correoUrl } = useParams()
-    const existente: Usuario | undefined = correoUrl ? buscarUsuario(correoUrl) : undefined
+    if (cargando) return <p role="status">Cargando formulario...</p>
+
+    if (id && !usuario) {
+        return (
+            <div>
+                <h1>Usuario no encontrado</h1>
+                <Alerta tipo="danger" mensaje={error} />
+                <Link to="/admin/usuarios" className="btn btn-outline-dark">Volver</Link>
+            </div>
+        )
+    }
+
+    return <FormularioUsuario existente={usuario} />
+}
+
+function FormularioUsuario({ existente }: { existente: UsuarioAutenticadoApi | null }) {
+
+    const navigate = useNavigate()
+    const [error, setError] = useState("")
+    const [guardando, setGuardando] = useState(false)
 
     const validar = (v: DatosUsuario) => {
         const errores: { [campo: string]: string } = { ...validarDatosUsuario(v) }
@@ -20,8 +49,6 @@ function AdminUsuarioForm() {
         if (existente) {
             // El correo no se puede cambiar al editar, así que no se valida
             delete errores.correo
-        } else if (!errores.correo && buscarUsuario(v.correo.trim())) {
-            errores.correo = "Ya existe un usuario con ese correo"
         }
 
         // Al editar, dejar la contraseña vacía significa mantener la anterior
@@ -50,37 +77,23 @@ function AdminUsuarioForm() {
 
     const { valores, campo, enviar } = formulario
 
-    // Los usuarios de prueba no se pueden editar
-    if (existente && esDePrueba(existente.correo)) {
-        return (
-            <div>
-                <h1>Usuario de prueba</h1>
-                <p className="text-muted">Este usuario viene predefinido y no se puede editar.</p>
-                <Link to="/admin/usuarios" className="btn btn-outline-dark">Volver</Link>
-            </div>
-        )
-    }
+    const guardar = async () => {
+        setError("")
+        setGuardando(true)
 
-    const guardar = () => {
-        const datos = {
-            run: valores.run.trim().toUpperCase(),
-            nombre: valores.nombre.trim(),
-            apellidos: valores.apellidos.trim(),
-            fechaNacimiento: valores.fechaNacimiento,
-            region: valores.region,
-            comuna: valores.comuna,
-            direccion: valores.direccion.trim(),
-            rol: valores.rol,
-            // La contraseña solo se incluye si escribió una
-            ...(valores.clave !== "" ? { clave: valores.clave } : {})
-        }
+        try {
+            const guardado = await guardarUsuarioApi(valores, existente?.id)
 
-        if (existente) {
-            actualizarUsuario(existente.correo, datos)
-            navigate(`/admin/usuarios/${encodeURIComponent(existente.correo)}`)
-        } else {
-            guardarUsuario({ correo: valores.correo.trim(), ...datos })
-            navigate('/admin/usuarios')
+            // Si el administrador se editó a sí mismo, también cambia el nombre que se ve arriba
+            if (guardado.id === obtenerSesion()?.id) {
+                actualizarSesion({ ...guardado, rol: valores.rol })
+            }
+
+            navigate(existente ? `/admin/usuarios/${existente.id}` : '/admin/usuarios')
+        } catch (fallo) {
+            setError(mensajeDeError(fallo))
+        } finally {
+            setGuardando(false)
         }
     }
 
@@ -94,7 +107,7 @@ function AdminUsuarioForm() {
 
                     <form onSubmit={enviar(guardar)} noValidate>
 
-                        <CamposUsuario formulario={formulario} editando={existente !== undefined} />
+                        <CamposUsuario formulario={formulario} editando={existente !== null} />
 
                         <CampoSelect
                             etiqueta="Tipo de usuario *"
@@ -103,8 +116,10 @@ function AdminUsuarioForm() {
                             {...campo("rol")}
                         />
 
+                        <Alerta tipo="danger" mensaje={error} />
+
                         <div className="d-flex gap-2">
-                            <button type="submit" className="btn btn-dark">
+                            <button type="submit" className="btn btn-dark" disabled={guardando}>
                                 {existente ? "Guardar cambios" : "Crear usuario"}
                             </button>
                             <Link to="/admin/usuarios" className="btn btn-outline-secondary">Cancelar</Link>

@@ -2,12 +2,11 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Alerta from '../../componentes/atomos/Alerta'
 import { ingresoItem, estadosOrden } from '../../datos/ordenes'
-import { obtenerProductos } from '../../datos/productos'
-import { obtenerCategorias } from '../../datos/categorias'
-import { obtenerBoletasApi, type BoletaApi } from '../../utils/api'
+import { obtenerBoletasApi, obtenerCategoriasApi, obtenerProductosApi, type BoletaApi } from '../../utils/api'
+import { esCritico } from '../../utils/catalogo'
 import useApiData from '../../hooks/useApiData'
+import type { Categoria, Producto } from '../../utils/tipos'
 
-// Tipos de los datos (los archivos de datos son JS, por eso se declaran aquí)
 interface ItemOrden {
     id: string
     nombre: string
@@ -23,19 +22,6 @@ interface Orden {
     total: number
     estado: string
     items: ItemOrden[]
-}
-
-interface Producto {
-    id: string
-    nombre: string
-    categoria: string
-    stock: number
-    stockCritico: number
-}
-
-interface Categoria {
-    id: string
-    nombre: string
 }
 
 interface Vendido {
@@ -59,8 +45,8 @@ function AdminReportes() {
 
     const { datos: boletas, cargando, error } = useApiData<BoletaApi[]>(obtenerBoletasApi, [])
     const ordenes: Orden[] = boletas
-    const productos = obtenerProductos() as Producto[]
-    const categorias = obtenerCategorias() as Categoria[]
+    const { datos: productos, error: errorProductos } = useApiData<Producto[]>(obtenerProductosApi, [])
+    const { datos: categorias, error: errorCategorias } = useApiData<Categoria[]>(obtenerCategoriasApi, [])
     const estados = estadosOrden as string[]
 
     // Filtro por período
@@ -117,7 +103,7 @@ function AdminReportes() {
     const maxCategoria: number = listaCategorias.length > 0 ? listaCategorias[0][1] : 0
 
     // Stock crítico
-    const criticos: Producto[] = productos.filter((p: Producto) => p.stock <= p.stockCritico)
+    const criticos: Producto[] = productos.filter(esCritico)
 
     // Últimas órdenes
     const recientes: Orden[] = filtradas.slice(0, 5)
@@ -145,7 +131,7 @@ function AdminReportes() {
                 </div>
             </div>
 
-            <Alerta tipo="danger" mensaje={error} />
+            <Alerta tipo="danger" mensaje={error || errorProductos || errorCategorias} />
             {cargando && <p role="status">Cargando boletas para los reportes...</p>}
 
             {/* Resumen */}

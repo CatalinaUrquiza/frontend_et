@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom'
 import Alerta from '../../componentes/atomos/Alerta'
 import CardEstadistica from '../../componentes/moleculas/CardEstadistica'
-import { obtenerProductos } from '../../datos/productos'
-import { obtenerUsuarios } from '../../datos/usuarios'
-import { obtenerReporteBoletasApi, type ReporteBoletasApi } from '../../utils/api'
+import { contarUsuariosApi, obtenerProductosApi, obtenerReporteBoletasApi, type ReporteBoletasApi } from '../../utils/api'
+import { esCritico } from '../../utils/catalogo'
 import useApiData from '../../hooks/useApiData'
+import type { Producto } from '../../utils/tipos'
 
 const accesos = [
     { titulo: 'Órdenes', texto: 'Gestión y seguimiento de todas las órdenes de compra realizadas.', icono: 'bi-cart3', ruta: '/admin/ordenes' },
@@ -19,15 +19,16 @@ const accesos = [
 
 function AdminDashboard() {
 
-    const productos = obtenerProductos()
-    const usuarios = obtenerUsuarios()
+    // Cada dato viene de un servicio distinto: si uno falla, los demás igual se muestran
+    const { datos: productos, error: errorProductos } = useApiData<Producto[]>(obtenerProductosApi, [])
+    const { datos: totalUsuarios, error: errorUsuarios } = useApiData<number>(contarUsuariosApi, 0)
     const { datos: reporte, cargando, error } = useApiData<ReporteBoletasApi | null>(
         obtenerReporteBoletasApi,
         null
     )
 
     // Productos cuyo stock llegó al nivel crítico
-    const criticos = productos.filter(p => p.stock <= p.stockCritico)
+    const criticos = productos.filter(esCritico)
 
     // Total vendido (sin contar órdenes canceladas)
     const cantidadOrdenes = reporte
@@ -40,7 +41,7 @@ function AdminDashboard() {
 
             <h1>Dashboard</h1>
             <p className="text-muted mb-4">Resumen de las actividades diarias</p>
-            <Alerta tipo="danger" mensaje={error} />
+            <Alerta tipo="danger" mensaje={error || errorProductos || errorUsuarios} />
 
             {/* Tarjetas de métricas */}
             <div className="row row-cols-1 row-cols-md-3 g-4 mb-4">
@@ -65,7 +66,7 @@ function AdminDashboard() {
 
                 <CardEstadistica
                     titulo="Usuarios"
-                    valor={usuarios.length}
+                    valor={totalUsuarios}
                     detalle="Cuentas registradas"
                     icono="bi-people-fill"
                     color="amarillo"

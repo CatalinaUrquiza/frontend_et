@@ -10,6 +10,12 @@ export function precioFinal(p) {
     return estaEnOferta(p) ? p.precioOferta : p.precio
 }
 
+// Llegó al mínimo definido por el administrador. El nivel crítico es opcional:
+// si no se definió, la API lo entrega como null y el producto nunca es crítico.
+export function esCritico(p) {
+    return typeof p.stockCritico === 'number' && p.stock <= p.stockCritico
+}
+
 // "Cañería Ñuñoa" -> "caneria nunoa", para buscar sin importar tildes ni mayúsculas
 function normalizar(texto) {
     return texto.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')

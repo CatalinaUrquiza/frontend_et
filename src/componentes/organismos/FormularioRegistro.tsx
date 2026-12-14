@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import CamposUsuario from "./CamposUsuario";
+import Alerta from "../atomos/Alerta";
 import useFormulario from "../../hooks/useFormulario";
-import { buscarUsuario, guardarUsuario } from "../../datos/usuarios";
+import { mensajeDeError, registrarClienteApi } from "../../utils/api";
 import { validarClaves, validarDatosUsuario } from "../../utils/validaciones";
 import type { DatosUsuario } from "../../utils/tipos";
 
@@ -10,18 +12,13 @@ const vacio: DatosUsuario = {
     fechaNacimiento: "", region: "", comuna: "", direccion: "", rol: "Cliente"
 };
 
-// Reglas del registro: datos personales + contraseñas + correo no repetido
-function validar(v: DatosUsuario) {
-    const errores: { [campo: string]: string } = {
+// Reglas del registro: datos personales + contraseñas.
+// Que el correo y el RUN no estén repetidos lo revisa el backend al guardar.
+function validar(v: DatosUsuario): { [campo: string]: string } {
+    return {
         ...validarDatosUsuario(v),
         ...validarClaves(v.clave, v.confirmarClave)
     };
-
-    if (!errores.correo && buscarUsuario(v.correo.trim())) {
-        errores.correo = "Ya existe una cuenta con ese correo";
-    }
-
-    return errores;
 }
 
 function FormularioRegistro(){
@@ -31,21 +28,21 @@ function FormularioRegistro(){
     const formulario = useFormulario<DatosUsuario>(vacio, validar);
     const { valores, enviar } = formulario;
 
-    const registrar = () => {
-        guardarUsuario({
-            run: valores.run.trim().toUpperCase(),
-            nombre: valores.nombre.trim(),
-            apellidos: valores.apellidos.trim(),
-            correo: valores.correo.trim(),
-            clave: valores.clave,
-            fechaNacimiento: valores.fechaNacimiento,
-            region: valores.region,
-            comuna: valores.comuna,
-            direccion: valores.direccion.trim(),
-            rol: "Cliente"
-        });
+    const [error, setError] = useState("");
+    const [guardando, setGuardando] = useState(false);
 
-        navigate("/login", { state: { mensaje: "¡Cuenta creada con éxito! Ya puedes iniciar sesión." } });
+    const registrar = async () => {
+        setError("");
+        setGuardando(true);
+
+        try {
+            await registrarClienteApi(valores);
+            navigate("/login", { state: { mensaje: "¡Cuenta creada con éxito! Ya puedes iniciar sesión." } });
+        } catch (fallo) {
+            setError(mensajeDeError(fallo));
+        } finally {
+            setGuardando(false);
+        }
     };
 
     return(
@@ -53,8 +50,10 @@ function FormularioRegistro(){
 
             <CamposUsuario formulario={formulario} />
 
-            <button type="submit" className="btn btn-primary">
-                Registrarme
+            <Alerta tipo="danger" mensaje={error} />
+
+            <button type="submit" className="btn btn-primary" disabled={guardando}>
+                {guardando ? "Registrando..." : "Registrarme"}
             </button>
 
         </form>

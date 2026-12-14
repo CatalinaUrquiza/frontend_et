@@ -1,25 +1,30 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { obtenerUsuarios, eliminarUsuario, esDePrueba } from '../../datos/usuarios'
+import Alerta from '../../componentes/atomos/Alerta'
+import useApiData from '../../hooks/useApiData'
+import { eliminarUsuarioApi, mensajeDeError, obtenerUsuariosApi } from '../../utils/api'
 import { mostrarAviso } from '../../utils/avisos'
-import type { Usuario } from '../../utils/tipos'
+import { obtenerSesion, type UsuarioAutenticadoApi } from '../../utils/sesion'
 
 function AdminUsuarios() {
 
-    const [usuarios, setUsuarios] = useState<Usuario[]>(obtenerUsuarios())
+    const { datos: usuarios, cargando, error, recargar } =
+        useApiData<UsuarioAutenticadoApi[]>(obtenerUsuariosApi, [])
 
     // Para no poder eliminar tu propia cuenta
-    const guardado = localStorage.getItem('usuarioActivo')
-    const activo = guardado ? JSON.parse(guardado) : null
+    const activo = obtenerSesion()
 
-    const eliminar = (usuario: Usuario) => {
-        if (activo && usuario.correo === activo.correo) {
+    const eliminar = async (usuario: UsuarioAutenticadoApi) => {
+        if (usuario.correo === activo?.correo) {
             mostrarAviso("No puedes eliminar tu propia cuenta", false)
             return
         }
-        if (confirm(`¿Eliminar al usuario ${usuario.correo}?`)) {
-            eliminarUsuario(usuario.correo)
-            setUsuarios(obtenerUsuarios())
+        if (!confirm(`¿Eliminar al usuario ${usuario.correo}?`)) return
+
+        try {
+            await eliminarUsuarioApi(usuario.id)
+            recargar()
+        } catch (fallo) {
+            mostrarAviso(mensajeDeError(fallo), false)
         }
     }
 
@@ -35,10 +40,12 @@ function AdminUsuarios() {
             <div className="d-flex justify-content-between align-items-center mb-4">
                 <div>
                     <h1>Usuarios</h1>
-                    <p className="text-muted mb-0">{usuarios.length} usuarios</p>
+                    <p className="text-muted mb-0">{cargando ? "Cargando..." : `${usuarios.length} usuarios`}</p>
                 </div>
                 <Link to="/admin/usuarios/nuevo" className="btn btn-dark">+ Nuevo usuario</Link>
             </div>
+
+            <Alerta tipo="danger" mensaje={error} />
 
             <div className="card shadow-sm">
                 <div className="table-responsive">
@@ -54,25 +61,20 @@ function AdminUsuarios() {
                         <tbody>
 
                             {usuarios.map(u => (
-                                <tr key={u.correo}>
+                                <tr key={u.id}>
                                     <td>{u.nombre || "—"}</td>
                                     <td>{u.correo}</td>
                                     <td><span className={`badge ${colorRol(u.rol)}`}>{u.rol}</span></td>
                                     <td>
-                                        <Link to={`/admin/usuarios/${encodeURIComponent(u.correo)}`} className="btn btn-sm btn-outline-dark me-2">
+                                        <Link to={`/admin/usuarios/${u.id}`} className="btn btn-sm btn-outline-dark me-2">
                                             Ver
                                         </Link>
-
-                                        {!esDePrueba(u.correo) && (
-                                            <>
-                                                <Link to={`/admin/usuarios/editar/${encodeURIComponent(u.correo)}`} className="btn btn-sm btn-outline-secondary me-2">
-                                                    Editar
-                                                </Link>
-                                                <button className="btn btn-sm btn-outline-danger" onClick={() => eliminar(u)}>
-                                                    Eliminar
-                                                </button>
-                                            </>
-                                        )}
+                                        <Link to={`/admin/usuarios/editar/${u.id}`} className="btn btn-sm btn-outline-secondary me-2">
+                                            Editar
+                                        </Link>
+                                        <button className="btn btn-sm btn-outline-danger" onClick={() => eliminar(u)}>
+                                            Eliminar
+                                        </button>
                                     </td>
                                 </tr>
                             ))}

@@ -35,7 +35,7 @@ export const regionesYcomunas = {
         "Villa Alemana", "Viña del Mar", "Zapallar"
     ],
 
-    "Región Metropolitana": [
+    "Región Metropolitana de Santiago": [
         "Buin", "Cerrillos", "Cerro Navia", "Colina", "Conchalí", "El Bosque",
         "Estación Central", "Huechuraba", "Independencia", "La Cisterna", "La Florida",
         "La Granja", "La Pintana", "La Reina", "Lampa", "Las Condes", "Lo Barnechea",

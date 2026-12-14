@@ -1,26 +1,32 @@
+import { useCallback } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { obtenerProducto } from '../../datos/productos'
-import { obtenerCategoria } from '../../datos/categorias'
-import { estaEnOferta } from '../../utils/catalogo'
+import Alerta from '../../componentes/atomos/Alerta'
+import useApiData from '../../hooks/useApiData'
+import { obtenerProductoApi } from '../../utils/api'
+import { esCritico, estaEnOferta } from '../../utils/catalogo'
 import { esAdministrador } from '../../utils/sesion'
 import type { Producto } from '../../utils/tipos'
 
 // Detalle de un producto, solo lectura. Lo ven el administrador y el vendedor.
 function AdminProductoDetalle() {
 
-    const { id } = useParams()
-    const producto: Producto | undefined = obtenerProducto(id)
+    const { id = "" } = useParams()
+    const consultar = useCallback(() => obtenerProductoApi(id), [id])
+    const { datos: producto, cargando, error } = useApiData<Producto | null>(consultar, null)
+
+    if (cargando) return <p role="status">Cargando producto...</p>
 
     if (!producto) {
         return (
             <div>
                 <h1>Producto no encontrado</h1>
+                <Alerta tipo="danger" mensaje={error} />
                 <Link to="/admin/productos" className="btn btn-outline-dark mt-3">Volver</Link>
             </div>
         )
     }
 
-    const critico = producto.stockCritico !== undefined && producto.stock <= producto.stockCritico
+    const critico = esCritico(producto)
 
     return (
         <div>
@@ -69,7 +75,7 @@ function AdminProductoDetalle() {
                             <dd className="col-7">{producto.stockCritico ?? "No definido"}</dd>
 
                             <dt className="col-5">Categoría</dt>
-                            <dd className="col-7">{obtenerCategoria(producto.categoria)?.nombre ?? producto.categoria}</dd>
+                            <dd className="col-7">{producto.categoriaNombre ?? producto.categoria}</dd>
 
                             <dt className="col-5">Subcategoría</dt>
                             <dd className="col-7">{producto.subcategoria || "—"}</dd>

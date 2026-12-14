@@ -1,12 +1,14 @@
+import { useCallback, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import CampoFormulario from '../../componentes/moleculas/CampoFormulario'
 import CampoSelect from '../../componentes/moleculas/CampoSelect'
 import CampoTexto from '../../componentes/moleculas/CampoTexto'
 import Alerta from '../../componentes/atomos/Alerta'
 import useFormulario from '../../hooks/useFormulario'
-import { obtenerProducto, crearProducto, actualizarProducto } from '../../datos/productos'
-import { obtenerCategorias } from '../../datos/categorias'
+import useApiData from '../../hooks/useApiData'
+import { crearProductoApi, editarProductoApi, mensajeDeError, obtenerCategoriasApi, obtenerProductoApi } from '../../utils/api'
 import { validarProducto } from '../../utils/validaciones'
+import type { Categoria, Producto } from '../../utils/tipos'
 
 // Se usa cuando el producto no tiene imagen (es un campo opcional)
 const IMAGEN_POR_DEFECTO = "/img/Logo.png"
@@ -27,26 +29,51 @@ interface ValoresProducto {
     stockCritico: string
 }
 
-function AdminProductoForm() {
+interface DatosFormulario {
+    categorias: Categoria[]
+    producto: Producto | null
+}
 
-    const navigate = useNavigate()
-    const categorias = obtenerCategorias().map((c: { id: string }) => c.id)
+// Busca los datos y después muestra el formulario, para que parta con los campos llenos
+function AdminProductoForm() {
 
     // Si la URL trae un id, estamos editando; si no, creando
     const { id } = useParams()
-    const existente = id ? obtenerProducto(id) : undefined
-    const editando = existente !== undefined
+    const consultar = useCallback(async (): Promise<DatosFormulario> => {
+        const [categorias, producto] = await Promise.all([
+            obtenerCategoriasApi(),
+            id ? obtenerProductoApi(id) : null
+        ])
+        return { categorias, producto }
+    }, [id])
+    const { datos, cargando, error } = useApiData<DatosFormulario | null>(consultar, null)
 
-    const validar = (v: ValoresProducto) => {
-        const errores: { [campo: string]: string } = { ...validarProducto(v) }
+    if (cargando) return <p role="status">Cargando formulario...</p>
 
-        // Al crear, el código no puede estar repetido
-        if (!editando && !errores.codigo && obtenerProducto(v.codigo.trim()) !== undefined) {
-            errores.codigo = "Ya existe un producto con ese código"
-        }
-
-        return errores
+    if (!datos) {
+        return (
+            <div>
+                <h1>No se pudo abrir el formulario</h1>
+                <Alerta tipo="danger" mensaje={error} />
+                <Link to="/admin/productos" className="btn btn-outline-dark">Volver</Link>
+            </div>
+        )
     }
+
+    return <FormularioProducto existente={datos.producto} categorias={datos.categorias.map(c => c.id)} />
+}
+
+type Props = {
+    existente: Producto | null
+    categorias: string[]
+}
+
+function FormularioProducto({ existente, categorias }: Props) {
+
+    const navigate = useNavigate()
+    const editando = existente !== null
+    const [error, setError] = useState("")
+    const [guardando, setGuardando] = useState(false)
 
     const { valores, campo, enviar } = useFormulario<ValoresProducto>({
         codigo: existente?.id ?? "",
@@ -61,14 +88,15 @@ function AdminProductoForm() {
         imagen: existente?.imagen ?? "",
         stock: String(existente?.stock ?? (editando ? "" : "20")),
         stockCritico: String(existente?.stockCritico ?? (editando ? "" : "5"))
-    }, validar)
+    }, validarProducto) // que el código no esté repetido lo revisa el backend
 
     // Aviso (no impide guardar) cuando el stock ya está en el nivel crítico
     const enStockCritico = valores.stock !== "" && valores.stockCritico !== ""
         && Number(valores.stock) <= Number(valores.stockCritico)
 
-    const guardar = () => {
-        const datos = {
+    const guardar = async () => {
+        const producto: Producto = {
+            id: valores.codigo.trim(),
             nombre: valores.nombre.trim(),
             descripcion: valores.descripcion.trim(),
             precio: Number(valores.precio),
@@ -82,13 +110,19 @@ function AdminProductoForm() {
             stockCritico: valores.stockCritico === "" ? undefined : Number(valores.stockCritico)
         }
 
-        if (editando) {
-            actualizarProducto(existente.id, datos)
-        } else {
-            crearProducto({ id: valores.codigo.trim(), ...datos })
-        }
+        setError("")
+        setGuardando(true)
 
-        navigate('/admin/productos')
+        try {
+            if (editando) await editarProductoApi(producto)
+            else await crearProductoApi(producto)
+
+            navigate('/admin/productos')
+        } catch (fallo) {
+            setError(mensajeDeError(fallo))
+        } finally {
+            setGuardando(false)
+        }
     }
 
     return (
@@ -153,8 +187,10 @@ function AdminProductoForm() {
                             mensaje={enStockCritico ? "Atención: el stock está en el nivel crítico o por debajo." : ""}
                         />
 
+                        <Alerta tipo="danger" mensaje={error} />
+
                         <div className="d-flex gap-2">
-                            <button type="submit" className="btn btn-dark">
+                            <button type="submit" className="btn btn-dark" disabled={guardando}>
                                 {editando ? "Guardar cambios" : "Crear producto"}
                             </button>
                             <Link to="/admin/productos" className="btn btn-outline-secondary">Cancelar</Link>

@@ -1,43 +1,73 @@
+import { useCallback, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import Alerta from '../../componentes/atomos/Alerta'
 import CampoFormulario from '../../componentes/moleculas/CampoFormulario'
 import useFormulario from '../../hooks/useFormulario'
+import useApiData from '../../hooks/useApiData'
+import { crearCategoriaApi, editarCategoriaApi, mensajeDeError, obtenerCategoriaApi } from '../../utils/api'
 import { validarCategoria } from '../../utils/validaciones'
-import { obtenerCategoria, crearCategoria, actualizarCategoria, crearId } from '../../datos/categorias'
+import type { Categoria } from '../../utils/tipos'
 
+// Busca los datos y después muestra el formulario, para que parta con el campo lleno
 function AdminCategoriaForm() {
-
-    const navigate = useNavigate()
 
     // Si la URL trae un id, estamos editando; si no, creando
     const { id } = useParams()
-    const existente = id ? obtenerCategoria(id) : undefined
-    const editando = existente !== undefined
+    const consultar = useCallback(
+        () => id ? obtenerCategoriaApi(id) : Promise.resolve(null),
+        [id]
+    )
+    const { datos: categoria, cargando, error } = useApiData<Categoria | null>(consultar, null)
 
-    const validar = (v: { nombre: string }) => {
-        const errores: { [campo: string]: string } = { ...validarCategoria(v) }
+    if (cargando) return <p role="status">Cargando formulario...</p>
 
-        // Al crear, el identificador sale del nombre y no puede estar repetido
-        if (!editando && !errores.nombre) {
-            const nuevoId = crearId(v.nombre)
-            if (nuevoId === "") errores.nombre = "El nombre debe tener letras o números"
-            else if (obtenerCategoria(nuevoId) !== undefined) errores.nombre = "Ya existe una categoría con ese nombre"
-        }
-
-        return errores
+    if (id && !categoria) {
+        return (
+            <div>
+                <h1>Categoría no encontrada</h1>
+                <Alerta tipo="danger" mensaje={error} />
+                <Link to="/admin/categorias" className="btn btn-outline-dark">Volver</Link>
+            </div>
+        )
     }
 
-    const { valores, campo, enviar } = useFormulario({ nombre: (existente?.nombre ?? "") as string }, validar)
+    return <FormularioCategoria existente={categoria} />
+}
 
-    const guardar = () => {
+// El identificador sale del nombre, así que debe quedar al menos una letra o número
+function validar(v: { nombre: string }) {
+    const errores: { [campo: string]: string } = { ...validarCategoria(v) }
+    if (!errores.nombre && !/[a-z0-9]/i.test(v.nombre)) {
+        errores.nombre = "El nombre debe tener letras o números"
+    }
+    return errores
+}
+
+function FormularioCategoria({ existente }: { existente: Categoria | null }) {
+
+    const navigate = useNavigate()
+    const editando = existente !== null
+    const [error, setError] = useState("")
+    const [guardando, setGuardando] = useState(false)
+
+    const { valores, campo, enviar } = useFormulario({ nombre: existente?.nombre ?? "" }, validar)
+
+    const guardar = async () => {
         const nombre = valores.nombre.trim()
+        setError("")
+        setGuardando(true)
 
-        if (editando) {
-            actualizarCategoria(existente.id, { nombre })
-        } else {
-            crearCategoria({ id: crearId(nombre), nombre })
+        try {
+            // Si el nombre está repetido, el backend lo rechaza con un mensaje
+            if (editando) await editarCategoriaApi(existente.id, nombre)
+            else await crearCategoriaApi(nombre)
+
+            navigate('/admin/categorias')
+        } catch (fallo) {
+            setError(mensajeDeError(fallo))
+        } finally {
+            setGuardando(false)
         }
-
-        navigate('/admin/categorias')
     }
 
     return (
@@ -57,8 +87,10 @@ function AdminCategoriaForm() {
 
                         <CampoFormulario etiqueta="Nombre *" tipo="text" {...campo("nombre")} />
 
+                        <Alerta tipo="danger" mensaje={error} />
+
                         <div className="d-flex gap-2">
-                            <button type="submit" className="btn btn-dark">
+                            <button type="submit" className="btn btn-dark" disabled={guardando}>
                                 {editando ? "Guardar cambios" : "Crear categoría"}
                             </button>
                             <Link to="/admin/categorias" className="btn btn-outline-secondary">Cancelar</Link>

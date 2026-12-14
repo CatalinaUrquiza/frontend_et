@@ -33,7 +33,7 @@ Después, abrir http://localhost:5173 en el navegador.
 
 | Rol | Correo | Contraseña | Acceso |
 |---|---|---|---|
-| Administrador | `admin@admin.com` | `admin` | Tienda y panel completo |
+| Administrador | `admin@duoc.cl` | `admin` | Tienda y panel completo |
 | Vendedor | `vendedor@duoc.cl` | `1234` | Tienda; en el panel, productos y órdenes (solo lectura) |
 | Cliente | `cliente@gmail.com` | `1234` | Tienda |
 
@@ -74,15 +74,16 @@ src/
 │   ├── moleculas/    Grupos de átomos: tarjetas, campos con etiqueta
 │   └── organismos/   Secciones completas: menú, formularios, listas
 ├── paginas/          Una por ruta; las del panel están en admin/
-├── datos/            Datos iniciales y funciones para leerlos y guardarlos
-├── hooks/            useFormulario, compartido por los formularios
-└── utils/            Carrito, catálogo, sesión, validaciones y tipos
+├── datos/            Contenido fijo: noticias, regiones, entregas, equipo
+├── hooks/            useFormulario (formularios) y useApiData (consultas a la API)
+└── utils/            Conexión con la API, carrito, sesión, validaciones y tipos
 ```
 
 Las rutas se definen en `src/App.tsx`.
 
 ## Estado actual
 
-- Los datos se guardan en el `localStorage` del navegador. Para volver a los datos iniciales, hay que borrar los datos del sitio en el navegador.
-- El control de acceso por rol funciona solo en el navegador.
+- Usuarios, productos, categorías, cupones, boletas y mensajes de contacto se guardan en MySQL, a través del backend (`backend_et`), que debe estar iniciado.
+- En el `localStorage` solo quedan el carrito, el último pedido y la sesión (datos del usuario y tokens JWT, nunca la contraseña).
+- El acceso por rol se controla en el navegador y también en el backend.
 - El pago es simulado: en el checkout se elige si se aprueba o se rechaza.

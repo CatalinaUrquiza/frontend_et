@@ -1,6 +1,5 @@
 // Lógica del carrito de compras. Todo se guarda en localStorage.
 
-import { obtenerProducto } from '../datos/productos'
 import { buscarCupon } from '../datos/cupones'
 
 const CLAVE_CARRITO = 'carritoFerreteria'
@@ -22,16 +21,9 @@ export function obtenerCarrito() {
         const normalizado = carrito.map(item => {
             if (typeof item.precio === 'number' && Number.isFinite(item.precio)) return item
 
-            const producto = typeof item.id === 'string' ? obtenerProducto(item.id) : null
-            const precio = typeof item.precioOriginal === 'number'
-                ? item.precioOriginal
-                : producto?.precio
-
-            if (typeof precio !== 'number' || !Number.isFinite(precio)) return item
-
             reparado = true
-            return { ...item, precio, precioOriginal: undefined }
-        })
+            return { ...item, precio: item.precioOriginal, precioOriginal: undefined }
+        }).filter(item => typeof item.precio === 'number') // sin ningún precio no se puede vender
 
         if (reparado) localStorage.setItem(CLAVE_CARRITO, JSON.stringify(normalizado))
         return normalizado
@@ -57,10 +49,9 @@ export function suscribirCarrito(callback) {
     }
 }
 
-// Stock real del producto (lo define el admin). Si no tiene stock definido, no se limita.
-function stockDisponible(id) {
-    const producto = obtenerProducto(id)
-    return producto && typeof producto.stock === 'number' ? producto.stock : Infinity
+// Stock que informó la API. Si no viene, no se limita aquí: igual lo revisa el backend al pagar.
+function stockDisponible(producto) {
+    return typeof producto?.stock === 'number' ? producto.stock : Infinity
 }
 
 // ---------------------------------------------------------------
@@ -73,7 +64,7 @@ export function agregarProducto(producto, cantidad = 1) {
     const carrito = obtenerCarrito()
     const existente = carrito.find(p => p.id === producto.id)
     const enCarrito = existente ? existente.cantidad : 0
-    const stock = stockDisponible(producto.id)
+    const stock = stockDisponible(producto)
 
     if (stock <= 0) {
         return { ok: false, mensaje: 'Este producto no tiene stock disponible.', carrito }
@@ -89,6 +80,7 @@ export function agregarProducto(producto, cantidad = 1) {
 
     if (existente) {
         existente.cantidad += cantidad
+        existente.stock = producto.stock   // por si cambió desde la última vez
     } else {
         const enOferta = typeof producto.precioOferta === 'number'
             && producto.precioOferta < producto.precio
@@ -98,7 +90,8 @@ export function agregarProducto(producto, cantidad = 1) {
             precio: enOferta ? producto.precioOferta : producto.precio,
             precioOriginal: enOferta ? producto.precio : undefined,
             cantidad: cantidad,
-            imagen: producto.imagen
+            imagen: producto.imagen,
+            stock: producto.stock
         })
     }
 
@@ -109,13 +102,11 @@ export function agregarProducto(producto, cantidad = 1) {
 // Botones - y +. Si la cantidad llega a 0 el producto se elimina.
 // Al sumar no pasa del stock disponible.
 export function cambiarCantidad(id, cambio) {
-    const stock = stockDisponible(id)
-
     const carrito = obtenerCarrito()
         .map(p => {
             const nueva = p.cantidad + cambio
             if (p.id !== id) return p
-            if (cambio > 0 && nueva > stock) return p
+            if (cambio > 0 && nueva > stockDisponible(p)) return p
             return { ...p, cantidad: nueva }
         })
         .filter(p => p.cantidad > 0)

@@ -1,26 +1,31 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { obtenerCategorias, eliminarCategoria } from '../../datos/categorias'
-import { obtenerProductos } from '../../datos/productos'
+import Alerta from '../../componentes/atomos/Alerta'
+import useApiData from '../../hooks/useApiData'
+import { eliminarCategoriaApi, mensajeDeError, obtenerCategoriasApi, obtenerProductosApi } from '../../utils/api'
 import { mostrarAviso } from '../../utils/avisos'
-import type { Categoria } from '../../utils/tipos'
+import type { Categoria, Producto } from '../../utils/tipos'
 
 function AdminCategorias() {
 
-    const [categorias, setCategorias] = useState<Categoria[]>(obtenerCategorias())
-    const productos = obtenerProductos()
+    const { datos: categorias, cargando, error, recargar } =
+        useApiData<Categoria[]>(obtenerCategoriasApi, [])
+    const { datos: productos } = useApiData<Producto[]>(obtenerProductosApi, [])
 
     // Cuántos productos tiene cada categoría
     const contar = (id: string) => productos.filter(p => p.categoria === id).length
 
-    const eliminar = (categoria: Categoria) => {
+    const eliminar = async (categoria: Categoria) => {
         if (contar(categoria.id) > 0) {
             mostrarAviso("No se puede eliminar: hay productos en esta categoría", false)
             return
         }
-        if (confirm(`¿Eliminar la categoría ${categoria.nombre}?`)) {
-            eliminarCategoria(categoria.id)
-            setCategorias(obtenerCategorias())
+        if (!confirm(`¿Eliminar la categoría ${categoria.nombre}?`)) return
+
+        try {
+            await eliminarCategoriaApi(categoria.id)
+            recargar()
+        } catch (fallo) {
+            mostrarAviso(mensajeDeError(fallo), false)
         }
     }
 
@@ -30,10 +35,12 @@ function AdminCategorias() {
             <div className="d-flex justify-content-between align-items-center mb-4">
                 <div>
                     <h1>Categorías</h1>
-                    <p className="text-muted mb-0">{categorias.length} categorías</p>
+                    <p className="text-muted mb-0">{cargando ? "Cargando..." : `${categorias.length} categorías`}</p>
                 </div>
                 <Link to="/admin/categorias/nueva" className="btn btn-dark">+ Nueva categoría</Link>
             </div>
+
+            <Alerta tipo="danger" mensaje={error} />
 
             <div className="card shadow-sm">
                 <div className="table-responsive">
