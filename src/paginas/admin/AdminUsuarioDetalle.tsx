@@ -1,12 +1,20 @@
+import { useCallback } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import Alerta from '../../componentes/atomos/Alerta'
 import { buscarUsuario, esDePrueba } from '../../datos/usuarios'
-import { obtenerOrdenes } from '../../datos/ordenes'
+import { obtenerBoletasClienteApi, type BoletaApi } from '../../utils/api'
+import useApiData from '../../hooks/useApiData'
 import type { Orden } from '../../utils/tipos'
 
 function AdminUsuarioDetalle() {
 
     const { correo } = useParams()
     const usuario = buscarUsuario(correo)
+    const consultarCompras = useCallback(
+        () => correo ? obtenerBoletasClienteApi(correo) : Promise.resolve<BoletaApi[]>([]),
+        [correo]
+    )
+    const { datos: boletas, cargando, error } = useApiData<BoletaApi[]>(consultarCompras, [])
 
     if (!usuario) {
         return (
@@ -18,8 +26,7 @@ function AdminUsuarioDetalle() {
     }
 
     // Historial: las órdenes hechas con el correo de este usuario
-    const ordenes: Orden[] = obtenerOrdenes()
-    const compras = ordenes.filter(o => o.correo === usuario.correo)
+    const compras: Orden[] = boletas
     const totalGastado = compras
         .filter(o => o.estado !== 'Cancelada')
         .reduce((suma, o) => suma + o.total, 0)
@@ -41,6 +48,8 @@ function AdminUsuarioDetalle() {
                     )}
                 </div>
             </div>
+
+            <Alerta tipo="danger" mensaje={error} />
 
             <div className="row g-4 mb-4">
 
@@ -64,7 +73,7 @@ function AdminUsuarioDetalle() {
                     <div className="card shadow-sm dash-card h-100">
                         <div className="card-body">
                             <h2 className="h5 mb-3">Resumen de compras</h2>
-                            <p className="mb-1"><strong>Compras realizadas:</strong> {compras.length}</p>
+                            <p className="mb-1"><strong>Compras realizadas:</strong> {cargando ? 'Cargando...' : compras.length}</p>
                             <p className="mb-0"><strong>Total gastado:</strong> ${totalGastado.toLocaleString('es-CL')}</p>
                         </div>
                     </div>
@@ -77,11 +86,13 @@ function AdminUsuarioDetalle() {
 
                     <h2 className="h5 mb-3">Historial de compras</h2>
 
-                    {compras.length === 0 && (
+                    {cargando && <p className="text-muted mb-0" role="status">Cargando compras...</p>}
+
+                    {!cargando && !error && compras.length === 0 && (
                         <p className="text-muted mb-0">Este usuario aún no tiene compras.</p>
                     )}
 
-                    {compras.length > 0 && (
+                    {!cargando && !error && compras.length > 0 && (
                         <div className="table-responsive">
                             <table className="table align-middle mb-0">
                                 <thead>
@@ -94,7 +105,7 @@ function AdminUsuarioDetalle() {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {[...compras].reverse().map(o => (
+                                    {compras.map(o => (
                                         <tr key={o.numero}>
                                             <td>#{o.numero}</td>
                                             <td>{new Date(o.fecha).toLocaleDateString('es-CL')}</td>

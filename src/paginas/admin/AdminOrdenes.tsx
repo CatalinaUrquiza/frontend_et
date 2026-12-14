@@ -1,19 +1,34 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { obtenerOrdenes, cambiarEstadoOrden, estadosOrden } from '../../datos/ordenes'
+import Alerta from '../../componentes/atomos/Alerta'
+import { estadosOrden } from '../../datos/ordenes'
+import { cambiarEstadoBoletaApi, obtenerBoletasApi, type BoletaApi } from '../../utils/api'
 import { esAdministrador } from '../../utils/sesion'
-import type { Orden } from '../../utils/tipos'
+import useApiData from '../../hooks/useApiData'
 
 function AdminOrdenes() {
 
-    const [ordenes, setOrdenes] = useState<Orden[]>(obtenerOrdenes())
+    const { datos: ordenes, cargando, error, recargar } = useApiData<BoletaApi[]>(obtenerBoletasApi, [])
+    const [cambiandoNumero, setCambiandoNumero] = useState<number | null>(null)
+    const [errorCambio, setErrorCambio] = useState("")
 
     // El vendedor ve el estado, pero no puede cambiarlo
     const puedeEditar = esAdministrador()
 
-    const cambiarEstado = (numero: number, estado: string) => {
-        cambiarEstadoOrden(numero, estado)
-        setOrdenes(obtenerOrdenes())
+    const cambiarEstado = async (numero: number, estado: string) => {
+        setCambiandoNumero(numero)
+        setErrorCambio("")
+
+        try {
+            await cambiarEstadoBoletaApi(numero, estado)
+            recargar()
+        } catch (fallo) {
+            setErrorCambio(fallo instanceof Error
+                ? fallo.message
+                : "No se pudo actualizar el estado de la boleta.")
+        } finally {
+            setCambiandoNumero(null)
+        }
     }
 
     return (
@@ -21,8 +36,13 @@ function AdminOrdenes() {
 
             <div className="mb-4">
                 <h1>Órdenes</h1>
-                <p className="text-muted mb-0">{ordenes.length} órdenes</p>
+                <p className="text-muted mb-0">
+                    {cargando ? "Cargando..." : `${ordenes.length} órdenes`}
+                </p>
             </div>
+
+            <Alerta tipo="danger" mensaje={error} />
+            <Alerta tipo="danger" mensaje={errorCambio} />
 
             <div className="card shadow-sm">
                 <div className="table-responsive">
@@ -39,7 +59,15 @@ function AdminOrdenes() {
                         </thead>
                         <tbody>
 
-                            {ordenes.length === 0 && (
+                            {cargando && (
+                                <tr>
+                                    <td colSpan={6} className="text-center text-muted py-4" role="status">
+                                        Cargando boletas...
+                                    </td>
+                                </tr>
+                            )}
+
+                            {!cargando && !error && ordenes.length === 0 && (
                                 <tr>
                                     <td colSpan={6} className="text-center text-muted py-4">
                                         Aún no hay órdenes registradas.
@@ -47,7 +75,7 @@ function AdminOrdenes() {
                                 </tr>
                             )}
 
-                            {[...ordenes].reverse().map(o => (
+                            {ordenes.map(o => (
                                 <tr key={o.numero}>
                                     <td>#{o.numero}</td>
                                     <td>{new Date(o.fecha).toLocaleDateString('es-CL')}</td>
@@ -59,6 +87,7 @@ function AdminOrdenes() {
                                                 className="form-select form-select-sm"
                                                 aria-label={`Estado de la orden ${o.numero}`}
                                                 value={o.estado}
+                                                disabled={cambiandoNumero === o.numero || o.estado === 'Entregada'}
                                                 onChange={(e) => cambiarEstado(o.numero, e.target.value)}
                                             >
                                                 {estadosOrden.map(est => <option key={est} value={est}>{est}</option>)}

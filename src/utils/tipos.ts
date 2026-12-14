@@ -137,12 +137,14 @@ export interface ItemOrden {
 
 export interface Orden {
     numero: number;
+    codigoOrden?: string;
     fecha: string;
     correo: string;
     nombre?: string;
     entrega?: string;
     direccion?: string;        // vacía si se retira en tienda
     items: ItemOrden[];
+    subtotal?: number;
     descuento?: number;
     cupon?: string;
     total: number;

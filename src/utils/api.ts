@@ -1,6 +1,6 @@
 import { cerrarSesion, iniciarSesion, obtenerSesion } from "./sesion";
 import type { RespuestaAutenticacion } from "./sesion";
-import type { Categoria, DatosCliente, ItemCarrito, Producto } from "./tipos";
+import type { Categoria, DatosCliente, ItemCarrito, ItemOrden, Orden, Producto } from "./tipos";
 
 interface PeticionMensajeContacto {
     nombre: string;
@@ -34,33 +34,30 @@ export interface RespuestaCuponApi {
     total: number;
 }
 
-interface DetalleBoletaApi {
-    id: string;
-    nombre: string;
-    precio: number;
-    cantidad: number;
+export interface DetalleBoletaApi extends ItemOrden {
+    subtotal: number;
 }
 
-interface BoletaApi {
-    numero: number;
+export interface BoletaApi extends Orden {
     codigoOrden: string;
-    fecha: string;
-    correo: string;
-    nombre: string;
     entrega: string;
     direccion: string;
-    items: DetalleBoletaApi[];
     subtotal: number;
-    descuento: number;
-    cupon: string;
-    total: number;
-    estado: string;
+    items: DetalleBoletaApi[];
 }
 
 export interface RespuestaPagoApi {
     exitoso: boolean;
     motivo: string;
     boleta: BoletaApi | null;
+}
+
+export interface ReporteBoletasApi {
+    totalVendido: number;
+    cantidadCompras: number;
+    promedioPorCompra: number;
+    porEstado: Record<string, number>;
+    masVendidos: { id: string; nombre: string; unidades: number; ingresos: number }[];
 }
 
 export class ErrorApi extends Error {
@@ -205,6 +202,31 @@ export function pagarCompraApi(peticion: PeticionCompraApi): Promise<RespuestaPa
         method: "POST",
         body: JSON.stringify(peticion)
     });
+}
+
+export function obtenerBoletasApi(): Promise<BoletaApi[]> {
+    return solicitarApi<BoletaApi[]>(`${API_ORDENES}/api/v1/boletas`);
+}
+
+export function obtenerBoletaApi(numero: number): Promise<BoletaApi> {
+    return solicitarApi<BoletaApi>(`${API_ORDENES}/api/v1/boletas/${numero}`);
+}
+
+export function obtenerBoletasClienteApi(correo: string): Promise<BoletaApi[]> {
+    return solicitarApi<BoletaApi[]>(
+        `${API_ORDENES}/api/v1/boletas/cliente/${encodeURIComponent(correo)}`
+    );
+}
+
+export function cambiarEstadoBoletaApi(numero: number, estado: string): Promise<BoletaApi> {
+    return solicitarApi<BoletaApi>(`${API_ORDENES}/api/v1/boletas/${numero}/estado`, {
+        method: "PATCH",
+        body: JSON.stringify({ estado })
+    });
+}
+
+export function obtenerReporteBoletasApi(): Promise<ReporteBoletasApi> {
+    return solicitarApi<ReporteBoletasApi>(`${API_ORDENES}/api/v1/boletas/reportes`);
 }
 
 export function enviarMensajeContacto(mensaje: PeticionMensajeContacto): Promise<void> {

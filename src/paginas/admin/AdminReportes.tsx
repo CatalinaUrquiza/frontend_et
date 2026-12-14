@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ingresoItem, obtenerOrdenes, estadosOrden } from '../../datos/ordenes'
+import Alerta from '../../componentes/atomos/Alerta'
+import { ingresoItem, estadosOrden } from '../../datos/ordenes'
 import { obtenerProductos } from '../../datos/productos'
 import { obtenerCategorias } from '../../datos/categorias'
+import { obtenerBoletasApi, type BoletaApi } from '../../utils/api'
+import useApiData from '../../hooks/useApiData'
 
 // Tipos de los datos (los archivos de datos son JS, por eso se declaran aquí)
 interface ItemOrden {
@@ -54,7 +57,8 @@ function AdminReportes() {
 
     const [periodo, setPeriodo] = useState("todo")
 
-    const ordenes = obtenerOrdenes() as Orden[]
+    const { datos: boletas, cargando, error } = useApiData<BoletaApi[]>(obtenerBoletasApi, [])
+    const ordenes: Orden[] = boletas
     const productos = obtenerProductos() as Producto[]
     const categorias = obtenerCategorias() as Categoria[]
     const estados = estadosOrden as string[]
@@ -116,7 +120,7 @@ function AdminReportes() {
     const criticos: Producto[] = productos.filter((p: Producto) => p.stock <= p.stockCritico)
 
     // Últimas órdenes
-    const recientes: Orden[] = [...filtradas].reverse().slice(0, 5)
+    const recientes: Orden[] = filtradas.slice(0, 5)
 
     return (
         <div>
@@ -140,6 +144,9 @@ function AdminReportes() {
                     </select>
                 </div>
             </div>
+
+            <Alerta tipo="danger" mensaje={error} />
+            {cargando && <p role="status">Cargando boletas para los reportes...</p>}
 
             {/* Resumen */}
             <div className="row g-4 mb-4">

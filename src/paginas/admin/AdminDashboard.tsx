@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom'
+import Alerta from '../../componentes/atomos/Alerta'
 import CardEstadistica from '../../componentes/moleculas/CardEstadistica'
 import { obtenerProductos } from '../../datos/productos'
 import { obtenerUsuarios } from '../../datos/usuarios'
-import { obtenerOrdenes } from '../../datos/ordenes'
+import { obtenerReporteBoletasApi, type ReporteBoletasApi } from '../../utils/api'
+import useApiData from '../../hooks/useApiData'
 
 const accesos = [
     { titulo: 'Órdenes', texto: 'Gestión y seguimiento de todas las órdenes de compra realizadas.', icono: 'bi-cart3', ruta: '/admin/ordenes' },
@@ -19,29 +21,36 @@ function AdminDashboard() {
 
     const productos = obtenerProductos()
     const usuarios = obtenerUsuarios()
-    const ordenes = obtenerOrdenes()
+    const { datos: reporte, cargando, error } = useApiData<ReporteBoletasApi | null>(
+        obtenerReporteBoletasApi,
+        null
+    )
 
     // Productos cuyo stock llegó al nivel crítico
     const criticos = productos.filter(p => p.stock <= p.stockCritico)
 
     // Total vendido (sin contar órdenes canceladas)
-    const totalVendido = ordenes
-        .filter((o: { estado: string }) => o.estado !== 'Cancelada')
-        .reduce((suma: number, o: { total: number }) => suma + o.total, 0)
+    const cantidadOrdenes = reporte
+        ? Object.values(reporte.porEstado).reduce((suma, cantidad) => suma + cantidad, 0)
+        : 0
+    const totalVendido = reporte?.totalVendido ?? 0
 
     return (
         <div>
 
             <h1>Dashboard</h1>
             <p className="text-muted mb-4">Resumen de las actividades diarias</p>
+            <Alerta tipo="danger" mensaje={error} />
 
             {/* Tarjetas de métricas */}
             <div className="row row-cols-1 row-cols-md-3 g-4 mb-4">
 
                 <CardEstadistica
                     titulo="Compras"
-                    valor={ordenes.length}
-                    detalle={`Total vendido: $${totalVendido.toLocaleString('es-CL')}`}
+                    valor={cantidadOrdenes}
+                    detalle={cargando
+                        ? "Cargando boletas..."
+                        : `Total vendido: $${totalVendido.toLocaleString('es-CL')}`}
                     icono="bi-cart3"
                     color="azul"
                 />
